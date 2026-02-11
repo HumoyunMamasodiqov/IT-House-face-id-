@@ -6,13 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <title>Oylik Davomat Hisoboti</title>
     <link rel="manifest" href="{% static 'manifest.json' %}">
-<meta name="theme-color" content="#0d6efd">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" content="#1B5E20">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
     <style>
-        /* Asosiy yashil ranglar */
         :root {
             --yashil-koyok: #1B5E20;
             --yashil-asosiy: #2E7D32;
@@ -21,473 +21,500 @@
             --yashil-juda-ochiq: #81C784;
             --yashil-boz: #C8E6C9;
             --yashil-yengil: #E8F5E9;
+            --qizil: #D32F2F;
+            --sariq: #FFB300;
+            --kok: #2196F3;
+            --binafsha: #9C27B0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
 
         body {
             background: linear-gradient(135deg, #E8F5E9 0%, #F9FDF9 100%);
-            color: #000000;
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            color: #2E7D32;
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
             min-height: 100vh;
             -webkit-tap-highlight-color: transparent;
+            line-height: 1.5;
         }
 
-        /* Mobile uchun optimizatsiya */
-        @media (max-width: 576px) {
-            body {
-                font-size: 14px;
-            }
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
         }
 
-        /* Header - yashil gradient */
+        ::-webkit-scrollbar-track {
+            background: #E8F5E9;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #4CAF50;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #2E7D32;
+        }
+
+        /* Header Section */
         .header-section {
             background: linear-gradient(135deg, #1B5E20 0%, #2E7D32 100%);
-            border-radius: 16px;
-            padding: 25px 20px;
-            margin-bottom: 20px;
-            box-shadow: 0 8px 25px rgba(27, 94, 32, 0.15);
+            border-radius: 20px;
+            padding: 25px;
+            margin: 15px 0 25px 0;
+            box-shadow: 0 10px 30px rgba(27, 94, 32, 0.2);
             position: relative;
             overflow: hidden;
+            border: 3px solid rgba(255, 255, 255, 0.1);
         }
 
         .header-section::before {
             content: '';
             position: absolute;
-            top: 0;
-            right: 0;
-            width: 200px;
-            height: 200px;
-            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 100%);
+            top: -50%;
+            right: -50%;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
             border-radius: 50%;
-            transform: translate(100px, -100px);
         }
 
-        /* Statistik kartalar - mobile uchun optimallashtirildi */
-        .stat-card {
-            border-radius: 14px;
-            padding: 16px 12px;
-            color: white;
-            margin-bottom: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-            transition: all 0.3s ease;
-            min-height: 100px;
+        .header-section::after {
+            content: '';
+            position: absolute;
+            bottom: -50%;
+            left: -50%;
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .header-icon {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            width: 70px;
+            height: 70px;
+            border-radius: 20px;
             display: flex;
-            flex-direction: column;
+            align-items: center;
             justify-content: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        /* Statistik Kartalar */
+        .stat-card {
+            background: white;
+            border-radius: 18px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 25px rgba(46, 125, 50, 0.1);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--yashil-asosiy), var(--yashil-yorqin));
         }
 
         .stat-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 35px rgba(46, 125, 50, 0.2);
+            border-color: var(--yashil-yorqin);
         }
 
-        @media (max-width: 768px) {
-            .stat-card {
-                padding: 14px 10px;
-                min-height: 90px;
-            }
+        .stat-card i {
+            font-size: 2.2rem;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, var(--yashil-asosiy), var(--yashil-yorqin));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
-        .stat-employees { 
-            background: linear-gradient(135deg, #1B5E20 0%, #2E7D32 100%);
-            border-left: 4px solid #4CAF50;
-        }
-        .stat-present { 
-            background: linear-gradient(135deg, #2E7D32 0%, #4CAF50 100%);
-            border-left: 4px solid #66BB6A;
-        }
-        .stat-late { 
-            background: linear-gradient(135deg, #FFB300 0%, #FF9800 100%);
-            border-left: 4px solid #FFC107;
-        }
-        .stat-absent { 
-            background: linear-gradient(135deg, #D32F2F 0%, #F44336 100%);
-            border-left: 4px solid #EF5350;
-        }
-
-        /* Davomat darajasi ranglari - mobile uchun */
-        .attendance-rate {
-            font-size: 0.95rem;
-            font-weight: 600;
-            padding: 4px 10px;
-            border-radius: 20px;
-            display: inline-block;
-            min-width: 60px;
-            text-align: center;
-        }
-
-        @media (max-width: 768px) {
-            .attendance-rate {
-                font-size: 0.85rem;
-                padding: 3px 8px;
-                min-width: 55px;
-            }
-        }
-
-        .rate-excellent { 
-            background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%);
-            color: #1B5E20;
-            border: 2px solid #4CAF50;
-        }
-        .rate-good { 
-            background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
-            color: #1565C0;
-            border: 2px solid #2196F3;
-        }
-        .rate-average { 
-            background: linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 100%);
-            color: #E65100;
-            border: 2px solid #FFB300;
-        }
-        .rate-poor { 
-            background: linear-gradient(135deg, #FFEBEE 0%, #FFCDD2 100%);
-            color: #C62828;
-            border: 2px solid #F44336;
-        }
-
-        /* Progress bar - mobile uchun */
-        .progress-thin { 
-            height: 8px; 
-            border-radius: 4px;
-            background: #E8F5E9;
-        }
-
-        @media (max-width: 768px) {
-            .progress-thin { 
-                height: 6px; 
-            }
-        }
-
-        /* Xodim kartalari - mobile optimallashuvi */
-        .employee-card {
-            border-radius: 16px;
-            transition: all 0.3s ease;
-            border: 2px solid #E8F5E9;
-            box-shadow: 0 4px 15px rgba(46, 125, 50, 0.08);
-            margin-bottom: 20px;
-            background: white;
-            overflow: hidden;
-        }
-
-        @media (hover: hover) {
-            .employee-card:hover {
-                transform: translateY(-5px);
-                box-shadow: 0 8px 25px rgba(46, 125, 50, 0.15);
-                border-color: #4CAF50;
-            }
-        }
-
-        @media (max-width: 768px) {
-            .employee-card {
-                border-radius: 12px;
-                margin-bottom: 15px;
-            }
-        }
-
-        .employee-photo {
-            width: 60px;
-            height: 60px;
-            object-fit: cover;
-            border: 3px solid #4CAF50;
-            background: #E8F5E9;
-        }
-
-        @media (max-width: 768px) {
-            .employee-photo {
-                width: 50px;
-                height: 50px;
-                border-width: 2px;
-            }
-        }
-
-        @media (max-width: 576px) {
-            .employee-photo {
-                width: 45px;
-                height: 45px;
-            }
-        }
-
-        /* Statistik raqamlar */
         .stat-number {
-            font-size: 1.4rem;
-            font-weight: 700;
-            display: block;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--yashil-asosiy), var(--yashil-yorqin));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
             line-height: 1;
+            margin: 10px 0;
         }
 
-        @media (max-width: 768px) {
-            .stat-number {
-                font-size: 1.2rem;
-            }
-        }
-
-        /* Tugmalar - mobile optimallashuvi */
-        .btn-yashil {
-            background: linear-gradient(135deg, #2E7D32 0%, #4CAF50 100%);
-            color: white;
-            border: none;
-            border-radius: 10px;
-            padding: 10px 20px;
-            font-weight: 600;
-            transition: all 0.3s ease;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            text-decoration: none;
-            font-size: 0.95rem;
-        }
-
-        .btn-yashil:hover, .btn-yashil:active {
-            background: linear-gradient(135deg, #1B5E20 0%, #2E7D32 100%);
-            color: white;
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(46, 125, 50, 0.3);
-        }
-
-        .btn-yashil-outline {
-            background: white;
-            color: #2E7D32;
-            border: 2px solid #4CAF50;
-            border-radius: 10px;
-            padding: 10px 20px;
-            font-weight: 600;
-            transition: all 0.3s ease;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            text-decoration: none;
-            font-size: 0.95rem;
-        }
-
-        .btn-yashil-outline:hover, .btn-yashil-outline:active {
-            background: #E8F5E9;
-            color: #1B5E20;
-            border-color: #2E7D32;
-            transform: translateY(-2px);
-        }
-
-        @media (max-width: 768px) {
-            .btn-yashil, .btn-yashil-outline {
-                padding: 8px 16px;
-                font-size: 0.9rem;
-                gap: 6px;
-            }
-        }
-
-        @media (max-width: 576px) {
-            .btn-yashil, .btn-yashil-outline {
-                padding: 10px;
-                font-size: 0.85rem;
-                width: 100%;
-                margin-bottom: 8px;
-            }
-        }
-
-        /* Form elementlari - mobile optimallashuvi */
-        .form-select, .form-control {
-            border: 2px solid #C8E6C9;
-            border-radius: 10px;
-            padding: 10px 15px;
-            color: #2E7D32;
-            font-size: 0.95rem;
-            transition: all 0.3s ease;
-            height: 48px;
-        }
-
-        .form-select:focus, .form-control:focus {
-            border-color: #4CAF50;
-            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.2);
-            outline: none;
-        }
-
-        @media (max-width: 768px) {
-            .form-select, .form-control {
-                padding: 8px 12px;
-                height: 44px;
-                font-size: 0.9rem;
-            }
-        }
-
-        /* Filter paneli */
+        /* Filter va Qidiruv Paneli */
         .filter-panel {
-            border: 2px solid #1efc31;
             background: white;
-            border-radius: 12px;
-            overflow: hidden;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border: 2px solid #E8F5E9;
         }
 
-        @media (max-width: 768px) {
-            .filter-panel {
-                border-width: 1px;
-            }
-        }
-
-        /* Qidiruv input guruhi */
-        .search-input-group {
+        .search-container {
             position: relative;
         }
 
-        .search-input-group .form-control {
-            padding-right: 50px;
+        .search-input {
+            width: 100%;
+            padding: 15px 20px 15px 50px;
+            border: 2px solid #C8E6C9;
+            border-radius: 15px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #F9FDF9;
         }
 
-        .search-input-group .search-btn {
+        .search-input:focus {
+            outline: none;
+            border-color: var(--yashil-yorqin);
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.2);
+            background: white;
+        }
+
+        .search-icon {
             position: absolute;
-            right: 8px;
+            left: 20px;
             top: 50%;
             transform: translateY(-50%);
-            background: none;
-            border: none;
-            color: #4CAF50;
-            z-index: 2;
+            color: var(--yashil-asosiy);
+            font-size: 18px;
         }
 
-        /* Statistikalar gridi - mobile optimallashuvi */
+        .search-btn {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(135deg, var(--yashil-asosiy), var(--yashil-yorqin));
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        /* Xodim Kartalari */
+        .employee-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid #E8F5E9;
+            box-shadow: 0 10px 25px rgba(46, 125, 50, 0.08);
+            position: relative;
+        }
+
+        .employee-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(46, 125, 50, 0.15);
+            border-color: var(--yashil-yorqin);
+        }
+
+        .employee-card-header {
+            background: linear-gradient(135deg, var(--yashil-yengil) 0%, white 100%);
+            padding: 25px;
+            border-bottom: 2px solid #E8F5E9;
+        }
+
+        .employee-photo {
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            object-fit: cover;
+            border: 4px solid white;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .employee-card:hover .employee-photo {
+            transform: scale(1.1);
+            border-color: var(--yashil-yorqin);
+        }
+
+        .employee-card-body {
+            padding: 25px;
+        }
+
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 8px;
-            text-align: center;
+            gap: 15px;
+            margin: 20px 0;
         }
 
         .stat-item {
-            padding: 10px;
-            border-radius: 10px;
             background: #F9FDF9;
-            transition: transform 0.2s ease;
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
         }
 
-        .stat-item:active {
-            transform: scale(0.95);
+        .stat-item:hover {
+            background: white;
+            border-color: #C8E6C9;
+            transform: translateY(-5px);
         }
 
+        .stat-item-number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            display: block;
+            line-height: 1;
+            margin-bottom: 5px;
+        }
+
+        .stat-present .stat-item-number { color: var(--yashil-asosiy); }
+        .stat-absent .stat-item-number { color: var(--qizil); }
+        .stat-late .stat-item-number { color: var(--sariq); }
+        .stat-dayoff .stat-item-number { color: var(--binafsha); }
+
+        /* Progress Bar */
+        .progress-container {
+            background: #E8F5E9;
+            border-radius: 10px;
+            height: 12px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 1s ease-in-out;
+        }
+
+        .progress-excellent { background: linear-gradient(90deg, #4CAF50, #66BB6A); }
+        .progress-good { background: linear-gradient(90deg, #2196F3, #42A5F5); }
+        .progress-average { background: linear-gradient(90deg, #FFB300, #FFCA28); }
+        .progress-poor { background: linear-gradient(90deg, #F44336, #EF5350); }
+
+        /* Tugmalar */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--yashil-asosiy), var(--yashil-yorqin));
+            border: none;
+            border-radius: 12px;
+            padding: 12px 25px;
+            font-weight: 600;
+            color: white;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(46, 125, 50, 0.3);
+            color: white;
+        }
+
+        .btn-outline {
+            background: white;
+            border: 2px solid var(--yashil-yorqin);
+            border-radius: 12px;
+            padding: 12px 25px;
+            font-weight: 600;
+            color: var(--yashil-asosiy);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-outline:hover {
+            background: var(--yashil-yengil);
+            color: var(--yashil-asosiy);
+            transform: translateY(-3px);
+        }
+
+        /* Badgeler */
+        .badge {
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .badge-success {
+            background: linear-gradient(135deg, #E8F5E9, #C8E6C9);
+            color: var(--yashil-asosiy);
+        }
+
+        .badge-warning {
+            background: linear-gradient(135deg, #FFF3E0, #FFE0B2);
+            color: #E65100;
+        }
+
+        .badge-danger {
+            background: linear-gradient(135deg, #FFEBEE, #FFCDD2);
+            color: var(--qizil);
+        }
+
+        .badge-info {
+            background: linear-gradient(135deg, #E3F2FD, #BBDEFB);
+            color: var(--kok);
+        }
+
+        /* Mobile Optimizatsiya */
         @media (max-width: 768px) {
+            .header-section {
+                padding: 20px;
+                margin: 10px 0 20px 0;
+                border-radius: 15px;
+            }
+            
+            .header-icon {
+                width: 50px;
+                height: 50px;
+                border-radius: 12px;
+            }
+            
+            .stat-card {
+                padding: 15px;
+                border-radius: 15px;
+            }
+            
+            .stat-number {
+                font-size: 1.8rem;
+            }
+            
+            .filter-panel {
+                padding: 20px;
+                border-radius: 15px;
+            }
+            
+            .employee-card {
+                border-radius: 15px;
+            }
+            
+            .employee-card-header,
+            .employee-card-body {
+                padding: 20px;
+            }
+            
+            .employee-photo {
+                width: 60px;
+                height: 60px;
+                border-radius: 15px;
+            }
+            
             .stats-grid {
-                gap: 6px;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
             }
             
             .stat-item {
-                padding: 8px 6px;
-                border-radius: 8px;
+                padding: 12px;
+                border-radius: 12px;
             }
             
-            .stat-item small {
-                font-size: 0.75rem;
+            .stat-item-number {
+                font-size: 1.5rem;
             }
         }
 
         @media (max-width: 576px) {
-            .stats-grid {
-                grid-template-columns: repeat(2, 1fr);
-                gap: 8px;
-            }
-        }
-
-        /* Harakatlar paneli - mobile optimallashuvi */
-        .actions-panel {
-            position: sticky;
-            bottom: 0;
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            padding: 15px 0;
-            border-top: 2px solid #E8F5E9;
-            z-index: 100;
-        }
-
-        @media (max-width: 576px) {
-            .actions-panel {
-                padding: 10px 0;
+            body {
+                font-size: 14px;
             }
             
-            .actions-panel .btn {
-                margin: 0 5px 5px 0;
-                flex: 1;
-                min-width: 120px;
-            }
-        }
-
-        /* Mobile menyu */
-        .mobile-menu {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: white;
-            border-top: 2px solid #E8F5E9;
-            padding: 10px;
-            z-index: 1000;
-            display: none;
-        }
-
-        .mobile-menu-btn {
-            flex: 1;
-            text-align: center;
-            padding: 10px 5px;
-            border-radius: 8px;
-            transition: all 0.3s ease;
-            color: #2E7D32;
-            text-decoration: none;
-            font-size: 0.8rem;
-        }
-
-        .mobile-menu-btn:active {
-            background: #E8F5E9;
-        }
-
-        @media (max-width: 768px) {
-            .mobile-menu {
-                display: flex;
-                justify-content: space-around;
+            .stat-card i {
+                font-size: 1.8rem;
             }
             
-            .no-mobile {
-                display: none !important;
+            .search-input {
+                padding: 12px 15px 12px 45px;
+                font-size: 14px;
+            }
+            
+            .btn-primary,
+            .btn-outline {
+                padding: 10px 20px;
+                font-size: 14px;
             }
         }
 
-        /* Notification - mobile optimallashuvi */
-        .custom-notification {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            z-index: 9999;
-            animation: slideInRight 0.3s ease;
-            max-width: 300px;
-            word-break: break-word;
-        }
-
-        @media (max-width: 576px) {
-            .custom-notification {
-                left: 10px;
-                right: 10px;
-                top: 10px;
-                max-width: none;
+        /* Animatsiyalar */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
             }
         }
 
-        /* Responsive jadvallar */
-        .responsive-table {
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
         }
 
-        /* Touch optimizatsiyasi */
-        button, a, [role="button"] {
-            -webkit-tap-highlight-color: transparent;
-            user-select: none;
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
         }
 
-        /* Loading animatsiyasi */
+        .animate-fade-in-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .animate-slide-left {
+            animation: slideInLeft 0.5s ease-out;
+        }
+
+        .animate-slide-right {
+            animation: slideInRight 0.5s ease-out;
+        }
+
+        /* Loading Spinner */
         .loading-spinner {
-            width: 40px;
-            height: 40px;
+            width: 50px;
+            height: 50px;
             border: 4px solid #E8F5E9;
-            border-top: 4px solid #4CAF50;
+            border-top: 4px solid var(--yashil-yorqin);
             border-radius: 50%;
             animation: spin 1s linear infinite;
+            margin: 50px auto;
         }
 
         @keyframes spin {
@@ -495,897 +522,676 @@
             100% { transform: rotate(360deg); }
         }
 
-        /* Pull to refresh */
-        .pull-to-refresh {
-            text-align: center;
-            padding: 10px;
-            color: #4CAF50;
-            display: none;
-        }
-
-        /* Swipe gesturalari uchun */
-        .swipe-hint {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            background: rgba(76, 175, 80, 0.1);
-            text-align: center;
-            padding: 5px;
-            font-size: 0.8rem;
-            color: #2E7D32;
-            opacity: 0.7;
-        }
-
-        /* Network status */
-        .network-status {
+        /* Notification */
+        .notification {
             position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            background: #FFB300;
-            color: white;
-            text-align: center;
-            padding: 5px;
-            z-index: 1001;
-            display: none;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            border-left: 5px solid var(--yashil-yorqin);
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            max-width: 350px;
         }
 
-        /* Print optimizatsiyasi */
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-state i {
+            font-size: 5rem;
+            color: #C8E6C9;
+            margin-bottom: 20px;
+        }
+
+        /* Print Styles */
         @media print {
-            .no-print { 
-                display: none !important; 
-            }
-            
-            .mobile-menu {
+            .no-print {
                 display: none !important;
-            }
-            
-            body { 
-                background: white !important; 
-                color: #1B5E20 !important;
-                font-size: 12pt !important;
             }
             
             .employee-card {
                 box-shadow: none !important;
                 border: 1px solid #ddd !important;
                 page-break-inside: avoid;
-                break-inside: avoid;
             }
             
-            .header-section {
+            body {
                 background: white !important;
-                color: #1B5E20 !important;
-                border: 2px solid #1B5E20;
-            }
-            
-            .stat-card {
-                break-inside: avoid;
-            }
-        }
-
-        /* Animatsiyalar */
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .fade-in {
-            animation: fadeIn 0.5s ease-out;
-        }
-
-        @keyframes slideInUp {
-            from { transform: translateY(100%); }
-            to { transform: translateY(0); }
-        }
-
-        /* Custom scrollbar - mobile uchun optimize */
-        @media (min-width: 769px) {
-            ::-webkit-scrollbar {
-                width: 8px;
-            }
-
-            ::-webkit-scrollbar-track {
-                background: #f1f1f1;
-                border-radius: 10px;
-            }
-
-            ::-webkit-scrollbar-thumb {
-                background: #81C784;
-                border-radius: 10px;
-            }
-
-            ::-webkit-scrollbar-thumb:hover {
-                background: #4CAF50;
+                color: black !important;
             }
         }
     </style>
 </head>
 <body>
-    <!-- Network status -->
-    <div class="network-status" id="networkStatus">
-        <i class="fas fa-wifi-slash me-2"></i> Internet ulanmagan
+    <!-- Notification -->
+    <div id="notification" class="notification">
+        <div class="d-flex align-items-center">
+            <i class="fas fa-check-circle me-3" style="color: #4CAF50; font-size: 24px;"></i>
+            <div>
+                <h6 class="mb-1 fw-bold">Muvaffaqiyatli!</h6>
+                <p class="mb-0 text-muted" id="notificationMessage">Operatsiya muvaffaqiyatli bajarildi</p>
+            </div>
+        </div>
     </div>
 
-    <div class="container-fluid py-3 py-md-4">
-        <!-- Header -->
-        <div class="header-section fade-in" style="display: flex;">
-            <div class="row align-items-center flex" style="display: flex;">
-                <div class="col-lg-8 mb-4 mb-lg-0">
-                    <div class="d-flex align-items-center mb-3" style="gap: 40px;">
-                        <div class="bg-white p-3 rounded-circle me-3 shadow-sm">
-                            <i class="fas fa-chart-line fa-2x" style="color: #2E7D32;"></i>
+    <div class="container-fluid py-4">
+        <!-- Header Section -->
+        <div class="header-section animate-fade-in-up">
+            <div class="row align-items-center">
+                <div class="col-md-8 mb-4 mb-md-0">
+                    <div class="d-flex align-items-center">
+                        <div class="header-icon me-4">
+                            <i class="fas fa-chart-bar fa-2x text-white"></i>
                         </div>
                         <div>
-                            <h1 class="text-white fw-bold mb-2" style="font-size: 24px;">
-                                <i class="fas fa-calendar-alt me-2"></i>Oylik Davomat Hisoboti
+                            <h1 class="text-white fw-bold mb-2 display-6">
+                                <i class="fas fa-calendar-alt me-3"></i>Oylik Davomat Hisoboti
                             </h1>
-                            <div class="d-flex flex-wrap gap-2">
-                                <span class="badge bg-white px-3 py-2 shadow-sm" style="color: #2E7D32;">
+                            <div class="d-flex flex-wrap gap-3">
+                                <span class="badge bg-white px-4 py-2 shadow-sm" style="color: #2E7D32;">
                                     <i class="fas fa-calendar me-2"></i>
                                     {% for month_num, month_name in months %}
                                         {% if month_num == month %}{{ month_name }}{% endif %}
                                     {% endfor %}
                                     {{ year }}
                                 </span>
-                                <span class="badge bg-white px-3 py-2 shadow-sm" style="color: #2E7D32;">
+                                <span class="badge bg-white px-4 py-2 shadow-sm" style="color: #2E7D32;">
                                     <i class="fas fa-calendar-day me-2"></i>
                                     {{ start_date|date:"d.m.Y" }} - {{ end_date|date:"d.m.Y" }}
                                 </span>
-                            </div>
-                        </div>
-                        <div class="col-lg-4">
-                            <div class="d-flex flex-wrap justify-content-lg-end justify-content-center gap-2 no-mobile" style="display: flex;">
-                                <a href="{% url 'dashboard' %}" class="btn-yashil-outline no-print">
-                                    <i class="fas fa-tachometer-alt"></i> <span class="d-none d-md-inline">Dashboard</span>
-                                </a>
-                                <a href="{% url 'reports' %}" class="btn-yashil no-print">
-                                    <i class="fas fa-calendar-alt"></i> <span class="d-none d-md-inline">Hisobot</span>
-                                </a>
+                                <span class="badge bg-white px-4 py-2 shadow-sm" style="color: #2E7D32;">
+                                    <i class="fas fa-users me-2"></i>
+                                    {{ total_employees }} ta xodim
+                                </span>
                             </div>
                         </div>
                     </div>
-                   
                 </div>
-             
+                <div class="col-md-4">
+                    <div class="d-flex flex-wrap justify-content-md-end gap-3">
+                        <a href="{% url 'dashboard' %}" class="btn-outline no-print">
+                            <i class="fas fa-tachometer-alt"></i> Dashboard
+                        </a>
+                      
+                    </div>
+                </div>
             </div>
         </div>
 
-        <!-- Filter va qidiruv paneli -->
-        <div class="card border-0 shadow-sm mb-4 fade-in no-print filter-panel" style="animation-delay: 0.1s;">
-            <div class="card-body p-3">
-                <div class="row g-3 align-items-end">
-                    <!-- Oy va yil filterlari -->
-                    <div class="col-md-4 col-12">
-                        <form method="GET" class="row g-2" id="filterForm">
-                            <div class="col-6">
-                                <label class="form-label fw-bold mb-1" style="color: #2E7D32;">
-                                    <i class="fas fa-filter me-1"></i>Oy
-                                </label>
-                                <select name="month" class="form-select">
-                                    {% for month_num, month_name in months %}
-                                    <option value="{{ month_num }}" {% if month_num == month %}selected{% endif %}>
-                                        {{ month_name }}
-                                    </option>
-                                    {% endfor %}
-                                </select>
-                            </div>
-                            <div class="col-6">
-                                <label class="form-label fw-bold mb-1" style="color: #2E7D32;">
-                                    <i class="fas fa-calendar me-1"></i>Yil
-                                </label>
-                                <select name="year" class="form-select">
-                                    {% for y in years %}
-                                    <option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>
-                                    {% endfor %}
-                                </select>
-                            </div>
-                            <div class="col-12 mt-2">
-                                <button type="submit" class="btn-yashil w-100">
-                                    <i class="fas fa-search me-1"></i> Ko'rish
-                                </button>
-                            </div>
-                        </form>
+       
+            
+            
+           
+            
+       
+      
+
+        <!-- Filter va Qidiruv Paneli -->
+        <div class="filter-panel animate-slide-right no-print">
+            <div class="row g-4">
+                <!-- Qidiruv -->
+                <div class="col-lg-4">
+                    <div class="search-container">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" 
+                               id="searchInput" 
+                               class="search-input" 
+                               placeholder="Xodim ismi, familiyasi yoki lavozimi..."
+                               onkeyup="searchEmployees()">
+                        <button class="search-btn" onclick="searchEmployees()">
+                            <i class="fas fa-search"></i>
+                        </button>
                     </div>
-                    
-                    <!-- Xodim qidiruv qismi -->
-                    <div class="col-md-5 col-12">
-                        <div class="mb-2">
-                            <label class="form-label fw-bold mb-1" style="color: #2E7D32;">
-                                <i class="fas fa-search me-1"></i>Xodim qidirish
+                </div>
+
+                <!-- Oylik Filter -->
+                <div class="col-lg-4">
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label class="form-label fw-bold mb-2" style="color: #2E7D32;">
+                                <i class="fas fa-filter me-2"></i>Oy
                             </label>
-                            <div class="search-input-group">
-                                <input type="text" 
-                                       class="form-control" 
-                                       id="employeeSearch" 
-                                       placeholder="Ism, familiya yoki lavozim..."
-                                       onkeyup="searchEmployees()"
-                                       autocomplete="off">
-                                <button class="search-btn" type="button" onclick="searchEmployees()">
-                                    <i class="fas fa-search"></i>
-                                </button>
-                            </div>
-                         
+                            <select name="month" class="form-select" style="padding: 12px; border-radius: 12px; border: 2px solid #C8E6C9;" onchange="updateYear(this.value)">
+                                {% for month_num, month_name in months %}
+                                <option value="{{ month_num }}" {% if month_num == month %}selected{% endif %}>
+                                    {{ month_name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-bold mb-2" style="color: #2E7D32;">
+                                <i class="fas fa-calendar me-2"></i>Yil
+                            </label>
+                            <select name="year" class="form-select" style="padding: 12px; border-radius: 12px; border: 2px solid #C8E6C9;" onchange="updateMonth(this.value)">
+                                {% for y in years %}
+                                <option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>
+                                {% endfor %}
+                            </select>
                         </div>
                     </div>
-                    
-                    <!-- Hisobot turi tugmalari -->
-                    <div class="col-md-3 col-12">
-                        <label class="form-label fw-bold mb-1 d-block" style="color: #2E7D32;">
-                            <i class="fas fa-chart-bar me-1"></i>Hisobot turi
-                        </label>
-                        <div class="d-flex gap-2">
-                            <a href="{% url 'daily_report' %}" class="btn-yashil-outline flex-grow-1 text-center">
-                                <i class="fas fa-sun"></i> <span class="d-none d-md-inline">Kunlik</span>
-                            </a>
-                            <a href="{% url 'weekly_report' %}" class="btn-yashil-outline flex-grow-1 text-center">
-                                <i class="fas fa-calendar-week"></i> <span class="d-none d-md-inline">Haftalik</span>
-                            </a>
-                            <a href="{% url 'monthly_report' %}" class="btn-yashil flex-grow-1 text-center">
-                                <i class="fas fa-calendar-alt"></i> <span class="d-none d-md-inline">Oylik</span>
-                            </a>
+                </div>
+
+                <!-- Qo'shimcha Filterlar -->
+                <div class="col-lg-4">
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label class="form-label fw-bold mb-2" style="color: #2E7D32;">
+                                <i class="fas fa-sort me-2"></i>Tartiblash
+                            </label>
+                            <select class="form-select" style="padding: 12px; border-radius: 12px; border: 2px solid #C8E6C9;" onchange="sortEmployees(this.value)">
+                                <option value="name">Ism bo'yicha</option>
+                                <option value="present">Kelgan kunlar</option>
+                                <option value="rate">Davomat foizi</option>
+                                <option value="late">Kechikishlar</option>
+                            </select>
                         </div>
+                   
+                    </div>
+                </div>
+
+                <!-- Qidiruv Natijalari -->
+                <div class="col-12" id="searchResults" style="display: none;">
+                    <div class="alert alert-info d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="fas fa-search me-2"></i>
+                            <span id="resultCount">0</span> ta xodim topildi
+                            <span class="ms-3" id="searchQuery"></span>
+                        </div>
+                        <button class="btn btn-sm btn-outline-danger" onclick="clearSearch()">
+                            <i class="fas fa-times me-1"></i> Tozalash
+                        </button>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Qidiruv natijalari -->
-        <div id="searchResults" class="search-result-info fade-in alert alert-info mb-3" style="display: none;">
-            <div class="d-flex justify-content-between align-items-center">
-                <div>
-                    <h6 class="mb-0 fw-bold" style="color: #2E7D32;">
-                        <i class="fas fa-search me-2"></i>
-                        <span id="resultCount">0</span> ta xodim topildi
-                    </h6>
-                    <small class="text-muted" id="searchQueryText"></small>
-                </div>
-                <button class="btn-yashil-outline btn-sm" onclick="clearSearch()">
-                    <i class="fas fa-times me-1"></i> Tozalash
-                </button>
-            </div>
-        </div>
-
-        <!-- Pull to refresh -->
-        <div class="pull-to-refresh" id="pullToRefresh">
-            <i class="fas fa-arrow-down me-2"></i> Yangilash uchun pastga torting
-        </div>
-
-        <!-- Xodimlar statistikasi -->
-        <div class="row fade-in" style="animation-delay: 0.2s;" id="employeesContainer">
+        <!-- Xodimlar Ro'yxati -->
+        <div class="row" id="employeesContainer">
             {% for stat in monthly_stats %}
             <div class="col-xl-4 col-lg-6 col-md-6 col-12 mb-4 employee-card-container">
-                <article class="card h-100 employee-card">
-                    <div class="swipe-hint d-md-none">
-                        <i class="fas fa-arrow-left"></i> Chapga suring batafsil ma'lumotlar uchun
-                    </div>
-                    <div class="card-body">
-                        <!-- Xodim ma'lumotlari -->
-                        <div class="d-flex align-items-center mb-4">
+                <div class="employee-card animate-fade-in-up" style="animation-delay: {{ forloop.counter0|add:'0.1' }}s">
+                    <!-- Card Header -->
+                    <div class="employee-card-header">
+                        <div class="d-flex align-items-center">
                             {% if stat.employee.photo %}
-                            <img src="{{ stat.employee.photo.url }}" alt="{{ stat.employee.full_name }}"
-                                 class="rounded-circle me-3 employee-photo shadow-sm"
-                                 loading="lazy">
+                            <img src="{{ stat.employee.photo.url }}" 
+                                 alt="{{ stat.employee.full_name }}"
+                                 class="employee-photo me-3">
                             {% else %}
-                            <div class="rounded-circle d-flex align-items-center justify-content-center me-3 employee-photo shadow-sm"
-                                 style="background: linear-gradient(135deg, #2E7D32 0%, #4CAF50 100%);">
-                                <i class="fas fa-user text-white"></i>
+                            <div class="employee-photo me-3 d-flex align-items-center justify-content-center" 
+                                 style="background: linear-gradient(135deg, var(--yashil-asosiy), var(--yashil-yorqin));">
+                                <i class="fas fa-user text-white fa-2x"></i>
                             </div>
                             {% endif %}
-                            <div class="flex-grow-1">
-                                <h6 class="mb-1 fw-bold text-capitalize" data-searchable="true">
-                                    {{ stat.employee.full_name }}
-                                    <small class="d-block text-muted mt-1" data-searchable="true">
-                                        {{ stat.employee.position }}
-                                    </small>
-                                </h6>
-                            </div>
-                        </div>
-
-                        <!-- Statistik raqamlar -->
-                        <div class="stats-grid mb-3">
-                            <div class="stat-item kelgan">
-                                <span class="stat-number" style="color: #2E7D32;">{{ stat.present_days }}</span>
-                                <small>Kelgan</small>
-                            </div>
-                            <div class="stat-item kelmagan">
-                                <span class="stat-number" style="color: #F44336;">{{ stat.absent_days }}</span>
-                                <small>Kelmagan</small>
-                            </div>
-                            <div class="stat-item kechikdi">
-                                <span class="stat-number" style="color: #FFB300;">{{ stat.late_days }}</span>
-                                <small>Kechikdi</small>
-                            </div>
-                            <div class="stat-item erta">
-                                <span class="stat-number" style="color: #2196F3;">{{ stat.early_days }}</span>
-                                <small>Erta</small>
-                            </div>
-                        </div>
-
-                        <!-- Progress bar -->
-                        <div class="mt-3">
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <small class="fw-bold" style="color: #2E7D32;">
-                                    Davomat darajasi
+                            <div>
+                                <h5 class="fw-bold mb-1">{{ stat.employee.full_name }}</h5>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <span class="badge badge-info">{{ stat.employee.position }}</span>
+                                    <span class="badge badge-success">{{ stat.employee.department }}</span>
+                                </div>
+                                <small class="text-muted mt-2 d-block">
+                                    <i class="fas fa-calendar-check me-1"></i>
+                                    {{ stat.employee.work_days_display }}
                                 </small>
-                                <span class="attendance-rate
-                                    {% if stat.attendance_rate >= 90 %}rate-excellent
-                                    {% elif stat.attendance_rate >= 70 %}rate-good
-                                    {% elif stat.attendance_rate >= 50 %}rate-average
-                                    {% else %}rate-poor{% endif %}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="employee-card-body">
+                        <!-- Statistikalar -->
+                        <div class="stats-grid">
+                            <div class="stat-item stat-present">
+                                <span class="stat-item-number">{{ stat.present_days }}</span>
+                                <small class="fw-bold">Kelgan</small>
+                            </div>
+                            <div class="stat-item stat-absent">
+                                <span class="stat-item-number">{{ stat.absent_days }}</span>
+                                <small class="fw-bold">Kelmagan</small>
+                            </div>
+                            <div class="stat-item stat-late">
+                                <span class="stat-item-number">{{ stat.late_days }}</span>
+                                <small class="fw-bold">Kechikdi</small>
+                            </div>
+                            <div class="stat-item stat-dayoff">
+                                <span class="stat-item-number">{{ stat.day_off_days }}</span>
+                                <small class="fw-bold">Dam olish</small>
+                            </div>
+                        </div>
+
+                        <!-- Ish Kunlari -->
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="fw-bold" style="color: #2E7D32;">
+                                <i class="fas fa-briefcase me-1"></i> Ish kunlari:
+                            </span>
+                            <span class="badge bg-light text-dark">{{ stat.work_days }} kun</span>
+                        </div>
+
+                        <!-- Davomat Darajasi -->
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fw-bold" style="color: #2E7D32;">
+                                    <i class="fas fa-chart-line me-1"></i> Davomat darajasi:
+                                </span>
+                                <span class="badge 
+                                    {% if stat.attendance_rate >= 90 %}badge-success
+                                    {% elif stat.attendance_rate >= 70 %}badge-info
+                                    {% elif stat.attendance_rate >= 50 %}badge-warning
+                                    {% else %}badge-danger{% endif %}">
                                     {{ stat.attendance_rate|floatformat:0 }}%
                                 </span>
                             </div>
-                            <div class="progress progress-thin">
-                                <div class="progress-bar
-                                    {% if stat.attendance_rate >= 90 %}bg-success
-                                    {% elif stat.attendance_rate >= 70 %}bg-info
-                                    {% elif stat.attendance_rate >= 50 %}bg-warning
-                                    {% else %}bg-danger{% endif %}"
-                                     role="progressbar"
-                                     style="width: {{ stat.attendance_rate }}%"
-                                     aria-valuenow="{{ stat.attendance_rate }}"
-                                     aria-valuemin="0" aria-valuemax="100">
+                            <div class="progress-container">
+                                <div class="progress-fill 
+                                    {% if stat.attendance_rate >= 90 %}progress-excellent
+                                    {% elif stat.attendance_rate >= 70 %}progress-good
+                                    {% elif stat.attendance_rate >= 50 %}progress-average
+                                    {% else %}progress-poor{% endif %}"
+                                     style="width: {{ stat.attendance_rate }}%">
                                 </div>
                             </div>
                         </div>
-                    </div>
-                    
-                    <footer class="card-footer bg-transparent border-top py-3" style="border-color: #E8F5E9 !important;">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <small class="text-muted">
-                                <i class="fas fa-calendar-check me-2"></i>
-                                {{ stat.work_days }} ish kuni
-                            </small>
-                            <a href="/employees/{{ stat.employee.id }}/" class="btn-yashil-outline btn-sm">
-                                <i class="fas fa-eye me-1"></i> <span class="d-none d-sm-inline">Batafsil</span>
-                            </a>
+
+                        <!-- Dam olish haqida ogohlantirish -->
+                        {% if stat.day_off_days > 0 %}
+                        <div class="alert alert-warning mb-3">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-info-circle me-3" style="color: #FFB300;"></i>
+                                <div>
+                                    <small class="fw-bold">{{ stat.day_off_days }} kun dam olish kunida kelgan</small>
+                                    <small class="d-block text-muted">Bu kunlar ish kuni deb hisoblanmaydi</small>
+                                </div>
+                            </div>
                         </div>
-                    </footer>
-                </article>
+                        {% endif %}
+
+                        <!-- Harakatlar -->
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'employee_detail' stat.employee.id %}" 
+                               class="btn-outline" style="padding: 10px 20px;">
+                                <i class="fas fa-eye me-2"></i> Batafsil
+                            </a>
+                           
+                        </div>
+                    </div>
+                </div>
             </div>
             {% empty %}
+            <!-- Empty State -->
             <div class="col-12">
-                <div class="card shadow-sm border-0">
-                    <div class="card-body text-center py-5">
-                        <div class="mb-4">
-                            <i class="fas fa-calendar-times fa-4x" style="color: #C8E6C9;"></i>
-                        </div>
-                        <h4 class="mb-3 fw-bold" style="color: #2E7D32;">Davomat ma'lumotlari topilmadi</h4>
-                        <p class="text-muted mb-4">Tanlangan oy uchun davomat ma'lumotlari mavjud emas.</p>
-                        <button class="btn-yashil" onclick="location.reload()">
-                            <i class="fas fa-redo me-2"></i> Yangilash
-                        </button>
-                    </div>
+                <div class="empty-state">
+                    <i class="fas fa-calendar-times"></i>
+                    <h3 class="fw-bold mb-3" style="color: #2E7D32;">Davomat ma'lumotlari topilmadi</h3>
+                    <p class="text-muted mb-4">Tanlangan oy uchun davomat ma'lumotlari mavjud emas.</p>
+                    <a href="{% url 'monthly_report' %}" class="btn-primary" style="padding: 12px 30px;">
+                        <i class="fas fa-redo me-2"></i> Joriy oyni ko'rish
+                    </a>
                 </div>
             </div>
             {% endfor %}
         </div>
 
-        <!-- Loading spinner -->
-        <div class="text-center py-5" id="loadingSpinner" style="display: none;">
-            <div class="loading-spinner mx-auto mb-3"></div>
-            <p class="text-muted">Yuklanmoqda...</p>
+        <!-- Loading Spinner -->
+        <div id="loadingSpinner" style="display: none;">
+            <div class="loading-spinner"></div>
+            <p class="text-center text-muted mt-3">Ma'lumotlar yuklanmoqda...</p>
         </div>
 
-        <!-- Harakatlar paneli -->
-    
+        <!-- Pagination -->
+        {% if monthly_stats|length > 12 %}
+        <nav aria-label="Page navigation" class="mt-4 no-print">
+            <ul class="pagination justify-content-center">
+                <li class="page-item disabled">
+                    <a class="page-link" href="#" tabindex="-1" aria-disabled="true">
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                </li>
+                <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                <li class="page-item"><a class="page-link" href="#">2</a></li>
+                <li class="page-item"><a class="page-link" href="#">3</a></li>
+                <li class="page-item">
+                    <a class="page-link" href="#">
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        {% endif %}
     </div>
 
-    <!-- Mobile menyu -->
-    <div class="mobile-menu">
-        <a href="{% url 'dashboard' %}" class="mobile-menu-btn">
-            <i class="fas fa-tachometer-alt fa-lg mb-1 d-block"></i>
-            Dashboard
-        </a>
-        <a href="{% url 'reports' %}" class="mobile-menu-btn">
-            <i class="fas fa-chart-bar fa-lg mb-1 d-block"></i>
-            Hisobot
-        </a>
-    </div>
-
-    <!-- Employee Details Modal -->
-    <div class="modal fade" id="employeeModal" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header" style="background: linear-gradient(135deg, #1B5E20 0%, #2E7D32 100%); color: white;">
-                    <h5 class="modal-title">Xodim ma'lumotlari</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body" id="modalBody">
-                    <!-- Dynamic content will be loaded here -->
-                </div>
-            </div>
-        </div>
-    </div>
-
+    <!-- JavaScript -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        // Mobile optimizatsiyalash
-        let touchStartX = 0;
-        let touchEndX = 0;
-        let isSearching = false;
+        // O'zgaruvchilar
+        let currentView = 'grid';
+        let searchTimeout;
         
         // DOM yuklanganda
         document.addEventListener('DOMContentLoaded', function() {
-            // Touch eventlar
-            setupTouchEvents();
-            
-            // Network monitoring
-            setupNetworkMonitoring();
-            
-            // Pull to refresh
-            setupPullToRefresh();
-            
-            // Auto-hide swipe hint after 5 seconds
-            setTimeout(() => {
-                document.querySelectorAll('.swipe-hint').forEach(hint => {
-                    hint.style.opacity = '0';
-                    setTimeout(() => hint.style.display = 'none', 300);
+            // Image error handling
+            document.querySelectorAll('img').forEach(img => {
+                img.addEventListener('error', function() {
+                    this.style.display = 'none';
+                    const fallback = this.nextElementSibling;
+                    if (fallback && fallback.classList.contains('employee-photo')) {
+                        fallback.style.display = 'flex';
+                    }
                 });
-            }, 5000);
+            });
             
-            // Adjust layout for mobile
-            adjustLayoutForMobile();
+            // Mobile optimizatsiyalar
+            if (window.innerWidth <= 768) {
+                document.body.classList.add('mobile');
+            }
             
-            // Listen for orientation changes
-            window.addEventListener('orientationchange', adjustLayoutForMobile);
-            
-            // Search input optimizatsiyasi
-            const searchInput = document.getElementById('employeeSearch');
-            if (searchInput) {
-                searchInput.addEventListener('focus', function() {
-                    this.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                });
+            // URL dan filter parametrlarini o'qish
+            const urlParams = new URLSearchParams(window.location.search);
+            const searchParam = urlParams.get('search');
+            if (searchParam) {
+                document.getElementById('searchInput').value = searchParam;
+                setTimeout(() => searchEmployees(), 100);
             }
         });
         
-        function setupTouchEvents() {
-            const cards = document.querySelectorAll('.employee-card');
-            cards.forEach(card => {
-                card.addEventListener('touchstart', function(e) {
-                    touchStartX = e.changedTouches[0].screenX;
-                }, { passive: true });
-                
-                card.addEventListener('touchend', function(e) {
-                    touchEndX = e.changedTouches[0].screenX;
-                    handleSwipe(this, touchStartX, touchEndX);
-                }, { passive: true });
-                
-                // Prevent long press selection
-                card.addEventListener('contextmenu', function(e) {
-                    e.preventDefault();
-                    return false;
-                });
-            });
-        }
-        
-        function handleSwipe(element, startX, endX) {
-            const swipeThreshold = 50;
-            const diff = startX - endX;
-            
-            if (Math.abs(diff) > swipeThreshold) {
-                if (diff > 0) {
-                    // Swipe left - show details
-                    const btn = element.querySelector('button[data-bs-toggle="modal"]');
-                    if (btn) btn.click();
-                } else {
-                    // Swipe right - highlight
-                    element.classList.add('search-highlight');
-                    setTimeout(() => element.classList.remove('search-highlight'), 1000);
-                }
-            }
-        }
-        
-        function setupNetworkMonitoring() {
-            const networkStatus = document.getElementById('networkStatus');
-            
-            function updateNetworkStatus() {
-                if (navigator.onLine) {
-                    networkStatus.style.display = 'none';
-                } else {
-                    networkStatus.style.display = 'block';
-                }
-            }
-            
-            window.addEventListener('online', updateNetworkStatus);
-            window.addEventListener('offline', updateNetworkStatus);
-            
-            updateNetworkStatus();
-        }
-        
-        function setupPullToRefresh() {
-            let startY = 0;
-            let pullThreshold = 80;
-            const pullToRefresh = document.getElementById('pullToRefresh');
-            
-            document.addEventListener('touchstart', function(e) {
-                startY = e.touches[0].pageY;
-            }, { passive: true });
-            
-            document.addEventListener('touchmove', function(e) {
-                if (window.scrollY === 0 && !isSearching) {
-                    const currentY = e.touches[0].pageY;
-                    const diff = currentY - startY;
-                    
-                    if (diff > 0 && diff < pullThreshold) {
-                        pullToRefresh.style.display = 'block';
-                        pullToRefresh.style.transform = `translateY(${diff}px)`;
-                    }
-                }
-            }, { passive: true });
-            
-            document.addEventListener('touchend', function(e) {
-                if (window.scrollY === 0 && !isSearching) {
-                    const currentY = e.changedTouches[0].pageY;
-                    const diff = currentY - startY;
-                    
-                    if (diff > pullThreshold) {
-                        pullToRefresh.innerHTML = '<div class="loading-spinner mx-auto"></div>';
-                        setTimeout(() => {
-                            location.reload();
-                        }, 500);
-                    } else {
-                        pullToRefresh.style.display = 'none';
-                        pullToRefresh.style.transform = 'translateY(0)';
-                    }
-                }
-            }, { passive: true });
-        }
-        
-        function adjustLayoutForMobile() {
-            if (window.innerWidth <= 768) {
-                // Mobile uchun optimizatsiyalar
-                document.body.classList.add('mobile-view');
-                
-                // Progress bar height
-                document.querySelectorAll('.progress-thin').forEach(progress => {
-                    progress.style.height = '6px';
-                });
-                
-                // Kartalarning paddingini kamaytirish
-                document.querySelectorAll('.card-body').forEach(card => {
-                    card.style.padding = '15px';
-                });
-            } else {
-                document.body.classList.remove('mobile-view');
-            }
-        }
-        
-        // XODIMLARNI QIDIRISH FUNKSIYALARI - optimallashtirilgan
-        let searchTimeout;
-        
+        // Xodimlarni qidirish
         function searchEmployees() {
-            isSearching = true;
             clearTimeout(searchTimeout);
-            
             searchTimeout = setTimeout(() => {
-                const searchInput = document.getElementById('employeeSearch').value.toLowerCase().trim();
-                const employeeCards = document.querySelectorAll('.employee-card');
+                const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+                const cards = document.querySelectorAll('.employee-card-container');
                 const searchResults = document.getElementById('searchResults');
                 const resultCount = document.getElementById('resultCount');
-                const searchQueryText = document.getElementById('searchQueryText');
-                const loadingSpinner = document.getElementById('loadingSpinner');
+                const searchQuery = document.getElementById('searchQuery');
+                
                 let foundCount = 0;
                 
-                if (searchInput === '') {
+                if (searchTerm === '') {
                     clearSearch();
-                    isSearching = false;
                     return;
                 }
                 
-                // Show loading
-                if (loadingSpinner) loadingSpinner.style.display = 'block';
-                
-                setTimeout(() => {
-                    employeeCards.forEach(card => {
-                        const cardContainer = card.closest('.employee-card-container');
-                        const employeeName = card.querySelector('[data-searchable="true"]:first-child')?.textContent.toLowerCase() || '';
-                        const employeePosition = card.querySelectorAll('[data-searchable="true"]')[1]?.textContent.toLowerCase() || '';
-                        
-                        // Qidiruv
-                        if (employeeName.includes(searchInput) || 
-                            employeePosition.includes(searchInput) ||
-                            searchInput.split(' ').some(word => 
-                                employeeName.includes(word) || 
-                                employeePosition.includes(word)
-                            )) {
-                            
-                            if (cardContainer) cardContainer.style.display = 'block';
-                            card.classList.add('search-highlight');
-                            foundCount++;
-                        } else {
-                            if (cardContainer) cardContainer.style.display = 'none';
-                            card.classList.remove('search-highlight');
-                        }
-                    });
+                cards.forEach(card => {
+                    const employeeName = card.querySelector('h5')?.textContent.toLowerCase() || '';
+                    const employeePosition = card.querySelector('.badge-info')?.textContent.toLowerCase() || '';
+                    const employeeDepartment = card.querySelector('.badge-success')?.textContent.toLowerCase() || '';
                     
-                    // Hide loading
-                    if (loadingSpinner) loadingSpinner.style.display = 'none';
-                    
-                    // Natijalarni ko'rsatish
-                    if (foundCount > 0) {
-                        searchResults.style.display = 'block';
-                        resultCount.textContent = foundCount;
-                        searchQueryText.textContent = `Qidiruv: "${searchInput}"`;
+                    if (employeeName.includes(searchTerm) || 
+                        employeePosition.includes(searchTerm) || 
+                        employeeDepartment.includes(searchTerm) ||
+                        searchTerm.split(' ').some(word => 
+                            employeeName.includes(word) || 
+                            employeePosition.includes(word) ||
+                            employeeDepartment.includes(word)
+                        )) {
                         
-                        showNotification(`${foundCount} ta xodim topildi`, 'success');
-                        
-                        // Scroll to results
-                        searchResults.scrollIntoView({ 
-                            behavior: 'smooth', 
-                            block: 'start' 
-                        });
+                        card.style.display = 'block';
+                        card.classList.add('search-highlight');
+                        setTimeout(() => card.classList.remove('search-highlight'), 1000);
+                        foundCount++;
                     } else {
-                        searchResults.style.display = 'block';
-                        resultCount.textContent = '0';
-                        searchQueryText.textContent = `"${searchInput}" so'zi bo'yicha xodim topilmadi`;
-                        
-                        showNotification('Hech qanday xodim topilmadi', 'warning');
+                        card.style.display = 'none';
                     }
-                    
-                    isSearching = false;
-                }, 300); // Artificial delay for better UX
-            }, 500); // Debounce 500ms
+                });
+                
+                // Natijalarni ko'rsatish
+                searchResults.style.display = 'block';
+                resultCount.textContent = foundCount;
+                searchQuery.textContent = `"${searchTerm}"`;
+                
+                if (foundCount > 0) {
+                    showNotification(`${foundCount} ta xodim topildi`, 'success');
+                    searchResults.querySelector('.alert').className = 'alert alert-success d-flex justify-content-between align-items-center';
+                } else {
+                    showNotification('Hech qanday xodim topilmadi', 'warning');
+                    searchResults.querySelector('.alert').className = 'alert alert-warning d-flex justify-content-between align-items-center';
+                }
+            }, 300);
         }
         
+        // Qidiruvni tozalash
         function clearSearch() {
-            const searchInput = document.getElementById('employeeSearch');
-            const searchResults = document.getElementById('searchResults');
+            document.getElementById('searchInput').value = '';
+            document.getElementById('searchResults').style.display = 'none';
             
-            // Inputni tozalash
-            searchInput.value = '';
-            searchInput.blur();
-            
-            // Barcha xodimlarni ko'rsatish
-            document.querySelectorAll('.employee-card-container').forEach(container => {
-                container.style.display = 'block';
-                const card = container.querySelector('.employee-card');
-                if (card) {
-                    card.classList.remove('search-highlight');
-                }
+            document.querySelectorAll('.employee-card-container').forEach(card => {
+                card.style.display = 'block';
             });
-            
-            // Natijalar panelini yashirish
-            searchResults.style.display = 'none';
             
             showNotification('Qidiruv tozalandi', 'info');
         }
         
-        // Enter tugmasi bilan qidirish
-        document.getElementById('employeeSearch').addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                searchEmployees();
-            }
-        });
-        
-        // Input boshlanganda
-        document.getElementById('employeeSearch').addEventListener('focus', function() {
-            this.select();
-        });
-        
-        // Boshqa funksiyalar
-        function showEmployeeDetails(employeeId) {
-            // Modal content yuklash
-            const modalBody = document.getElementById('modalBody');
-            modalBody.innerHTML = `
-                <div class="text-center">
-                    <div class="loading-spinner mx-auto mb-3"></div>
-                    <p>Yuklanmoqda...</p>
-                </div>
-            `;
+        // Xodimlarni tartiblash
+        function sortEmployees(criteria) {
+            const container = document.getElementById('employeesContainer');
+            const cards = Array.from(document.querySelectorAll('.employee-card-container'));
             
-            // Bu yerda real ma'lumotlarni yuklash bo'ladi
-            setTimeout(() => {
-                modalBody.innerHTML = `
-                    <div class="text-center mb-4">
-                        <div class="employee-photo-lg mx-auto mb-3" style="width: 80px; height: 80px; background: linear-gradient(135deg, #2E7D32 0%, #4CAF50 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
-                            <i class="fas fa-user text-white fa-2x"></i>
-                        </div>
-                        <h5>Xodim ID: ${employeeId}</h5>
-                    </div>
-                    <div class="row">
-                        <div class="col-6 mb-3">
-                            <small class="text-muted d-block">Kelgan kunlar</small>
-                            <strong class="fs-4" style="color: #2E7D32;">15</strong>
-                        </div>
-                        <div class="col-6 mb-3">
-                            <small class="text-muted d-block">Kech qolgan</small>
-                            <strong class="fs-4" style="color: #FFB300;">2</strong>
-                        </div>
-                        <div class="col-6 mb-3">
-                            <small class="text-muted d-block">Kelmagan</small>
-                            <strong class="fs-4" style="color: #F44336;">1</strong>
-                        </div>
-                        <div class="col-6 mb-3">
-                            <small class="text-muted d-block">Daraja</small>
-                            <span class="attendance-rate rate-excellent">85%</span>
-                        </div>
-                    </div>
-                    <div class="mt-4">
-                        <button class="btn-yashil w-100" onclick="viewFullDetails(${employeeId})">
-                            <i class="fas fa-external-link-alt me-2"></i> To'liq ma'lumot
-                        </button>
-                    </div>
-                `;
-            }, 1000);
-        }
-        
-        function viewFullDetails(employeeId) {
-            // Full details sahifasiga o'tish
-            window.location.href = `/employee/${employeeId}/details/`;
-        }
-        
-        function exportToExcel() {
-            showNotification('Excel fayli tayyorlanmoqda...', 'info');
-            
-            const exportBtn = document.querySelector('button[onclick="exportToExcel()"]');
-            const originalText = exportBtn.innerHTML;
-            exportBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Tayyorlanmoqda';
-            exportBtn.disabled = true;
-            
-            setTimeout(() => {
-                exportBtn.innerHTML = originalText;
-                exportBtn.disabled = false;
-                showNotification('Excel fayli muvaffaqiyatli yaratildi!', 'success');
+            cards.sort((a, b) => {
+                let aValue, bValue;
                 
-                // Mobile uchun fayl yuklash imkoniyati
-                if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
-                    // Mobile device
-                    window.open('data:application/vnd.ms-excel,', '_blank');
+                switch(criteria) {
+                    case 'name':
+                        aValue = a.querySelector('h5').textContent;
+                        bValue = b.querySelector('h5').textContent;
+                        return aValue.localeCompare(bValue);
+                        
+                    case 'present':
+                        aValue = parseInt(a.querySelector('.stat-present .stat-item-number').textContent);
+                        bValue = parseInt(b.querySelector('.stat-present .stat-item-number').textContent);
+                        return bValue - aValue;
+                        
+                    case 'rate':
+                        aValue = parseInt(a.querySelector('.progress-fill').style.width);
+                        bValue = parseInt(b.querySelector('.progress-fill').style.width);
+                        return bValue - aValue;
+                        
+                    case 'late':
+                        aValue = parseInt(a.querySelector('.stat-late .stat-item-number').textContent);
+                        bValue = parseInt(b.querySelector('.stat-late .stat-item-number').textContent);
+                        return bValue - aValue;
                 }
-            }, 1500);
+            });
+            
+            // Animate and reorder
+            cards.forEach((card, index) => {
+                container.appendChild(card);
+                card.style.animationDelay = `${index * 0.1}s`;
+            });
+            
+            showNotification(`Xodimlar ${getSortText(criteria)} bo'yicha tartiblandi`, 'success');
         }
         
-        function shareReport() {
-            const searchInput = document.getElementById('employeeSearch').value;
-            let shareText = 'Oylik davomat hisoboti';
+        function getSortText(criteria) {
+            const texts = {
+                'name': 'ism',
+                'present': 'kelgan kunlar',
+                'rate': 'davomat foizi', 
+                'late': 'kechikishlar'
+            };
+            return texts[criteria] || criteria;
+        }
+        
+        // Ko'rinishni o'zgartirish
+        function toggleView() {
+            const container = document.getElementById('employeesContainer');
+            const viewIcon = document.getElementById('viewIcon');
+            const viewText = document.getElementById('viewText');
             
-            if (searchInput) {
-                shareText += ` - "${searchInput}" qidiruvi`;
-            }
-            
-            if (navigator.share) {
-                navigator.share({
-                    title: 'Davomat Hisoboti',
-                    text: shareText,
-                    url: window.location.href
-                }).catch(err => {
-                    console.log('Ulashishda xatolik:', err);
-                    copyToClipboard();
+            if (currentView === 'grid') {
+                // List view
+                container.classList.add('list-view');
+                document.querySelectorAll('.employee-card-container').forEach(card => {
+                    card.className = 'col-12 mb-3 employee-card-container';
                 });
+                viewIcon.className = 'fas fa-list';
+                viewText.textContent = 'List';
+                currentView = 'list';
             } else {
-                copyToClipboard();
-            }
-        }
-        
-        function copyToClipboard() {
-            const text = window.location.href;
-            navigator.clipboard.writeText(text)
-                .then(() => showNotification('Havola nusxalandi!', 'success'))
-                .catch(() => showNotification('Nusxalash amalga oshirilmadi', 'warning'));
-        }
-        
-        function printReport() {
-            // Mobile print optimizatsiyasi
-            if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
-                if (!confirm('Hisobotni chop etmoqchimisiz?')) return;
+                // Grid view
+                container.classList.remove('list-view');
+                document.querySelectorAll('.employee-card-container').forEach(card => {
+                    card.className = 'col-xl-4 col-lg-6 col-md-6 col-12 mb-4 employee-card-container';
+                });
+                viewIcon.className = 'fas fa-th';
+                viewText.textContent = 'Grid';
+                currentView = 'grid';
             }
             
-            window.print();
+            showNotification(`Ko'rinish: ${currentView === 'grid' ? 'Grid' : 'List'}`, 'info');
         }
         
-        function refreshReport() {
-            showNotification('Yangilanmoqda...', 'info');
-            setTimeout(() => location.reload(), 500);
+        // Oy va yilni yangilash
+        function updateYear(month) {
+            const yearSelect = document.querySelector('select[name="year"]');
+            const currentYear = new Date().getFullYear();
+            const currentMonth = new Date().getMonth() + 1;
+            
+            if (month > currentMonth) {
+                yearSelect.value = currentYear - 1;
+            }
+            
+            submitFilterForm();
         }
         
-        // Notification funksiyasi - optimallashtirilgan
-        function showNotification(message, type) {
-            const notification = document.createElement('div');
-            notification.className = `alert alert-${type} custom-notification shadow`;
-            notification.innerHTML = `
-                <div class="d-flex align-items-center">
-                    <i class="fas fa-${getNotificationIcon(type)} me-2"></i>
-                    <span class="flex-grow-1">${message}</span>
-                    <button type="button" class="btn-close" onclick="this.parentElement.parentElement.remove()"></button>
-                </div>
-            `;
+        function updateMonth(year) {
+            const monthSelect = document.querySelector('select[name="month"]');
+            const currentYear = new Date().getFullYear();
+            const currentMonth = new Date().getMonth() + 1;
             
-            // Remove old notifications
-            document.querySelectorAll('.custom-notification').forEach(n => n.remove());
-            
-            document.body.appendChild(notification);
-            
-            // Auto remove after 3 seconds
-            setTimeout(() => {
-                if (notification.parentNode) {
-                    notification.style.opacity = '0';
-                    notification.style.transition = 'opacity 0.3s';
-                    setTimeout(() => notification.remove(), 300);
+            if (year < currentYear) {
+                monthSelect.value = 12;
+            } else if (year == currentYear) {
+                if (monthSelect.value > currentMonth) {
+                    monthSelect.value = currentMonth;
                 }
+            }
+            
+            submitFilterForm();
+        }
+        
+        function submitFilterForm() {
+            const month = document.querySelector('select[name="month"]').value;
+            const year = document.querySelector('select[name="year"]').value;
+            const search = document.getElementById('searchInput').value;
+            
+            let url = `/monthly-report/?month=${month}&year=${year}`;
+            if (search) {
+                url += `&search=${encodeURIComponent(search)}`;
+            }
+            
+            window.location.href = url;
+        }
+        
+        // Notification funksiyasi
+        function showNotification(message, type) {
+            const notification = document.getElementById('notification');
+            const notificationMessage = document.getElementById('notificationMessage');
+            const icon = notification.querySelector('i');
+            
+            // Icon va rangni o'zgartirish
+            const icons = {
+                'success': { icon: 'fa-check-circle', color: '#4CAF50' },
+                'error': { icon: 'fa-times-circle', color: '#F44336' },
+                'warning': { icon: 'fa-exclamation-triangle', color: '#FFB300' },
+                'info': { icon: 'fa-info-circle', color: '#2196F3' }
+            };
+            
+            const config = icons[type] || icons['info'];
+            icon.className = `fas ${config.icon} me-3`;
+            icon.style.color = config.color;
+            
+            notificationMessage.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
             }, 3000);
         }
         
-        function getNotificationIcon(type) {
-            const icons = {
-                'success': 'check-circle',
-                'warning': 'exclamation-triangle',
-                'danger': 'times-circle',
-                'info': 'info-circle'
-            };
-            return icons[type] || 'bell';
+        // Hisobotni chop etish
+        function printReport() {
+            showNotification('Hisobot chop etishga tayyorlanmoqda...', 'info');
+            
+            // Bir oz kutish va chop etish
+            setTimeout(() => {
+                window.print();
+                showNotification('Chop etish tugallandi', 'success');
+            }, 500);
         }
         
-        // Filter form submission
-        document.getElementById('filterForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            showNotification('Filter qo\'llanmoqda...', 'info');
-            setTimeout(() => this.submit(), 300);
-        });
-        
-        // Image loading error handling
-        document.addEventListener('error', function(e) {
-            if (e.target.tagName === 'IMG' && e.target.classList.contains('employee-photo')) {
-                e.target.style.display = 'none';
-                e.target.parentElement.innerHTML = `
-                    <div class="rounded-circle d-flex align-items-center justify-content-center me-3 employee-photo"
-                         style="background: linear-gradient(135deg, #2E7D32 0%, #4CAF50 100%);">
-                        <i class="fas fa-user text-white"></i>
-                    </div>
-                `;
-            }
-        }, true);
+        // Excel ga eksport qilish
+        function exportToExcel() {
+            showNotification('Excel fayli tayyorlanmoqda...', 'info');
+            
+            // Bu yerda real Excel export logikasi bo'lishi kerak
+            setTimeout(() => {
+                // Simulyatsiya qilish
+                const link = document.createElement('a');
+                link.href = 'data:application/vnd.ms-excel;charset=utf-8,' + encodeURIComponent(document.documentElement.outerHTML);
+                link.download = `davomat-hisoboti-{{ month }}-{{ year }}.xls`;
+                link.click();
+                
+                showNotification('Excel fayli yuklab olindi', 'success');
+            }, 1500);
+        }
         
         // Keyboard shortcuts
         document.addEventListener('keydown', function(e) {
-            // Ctrl/Cmd + F - search focus
+            // Ctrl/Cmd + F - qidiruv
             if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
                 e.preventDefault();
-                document.getElementById('employeeSearch').focus();
+                document.getElementById('searchInput').focus();
             }
             
-            // Esc - clear search
-            if (e.key === 'Escape') {
-                clearSearch();
-            }
-            
-            // Ctrl/Cmd + P - print
+            // Ctrl/Cmd + P - chop etish
             if ((e.ctrlKey || e.metaKey) && e.key === 'p') {
                 e.preventDefault();
                 printReport();
             }
-        });
-        
-        // Performance optimizatsiyasi
-        window.addEventListener('load', function() {
-            // Lazy loading for images
-            const images = document.querySelectorAll('img[loading="lazy"]');
-            images.forEach(img => {
-                img.loading = 'lazy';
-            });
             
-            // URL dan qidiruv parametrini o'qish
-            const urlParams = new URLSearchParams(window.location.search);
-            const searchParam = urlParams.get('search');
-            
-            if (searchParam) {
-                document.getElementById('employeeSearch').value = searchParam;
-                setTimeout(() => searchEmployees(), 100);
+            // Esc - qidiruvni tozalash
+            if (e.key === 'Escape') {
+                clearSearch();
+                document.getElementById('searchInput').blur();
             }
         });
+        
+        // Window resize handler
+        window.addEventListener('resize', function() {
+            if (window.innerWidth <= 768 && !document.body.classList.contains('mobile')) {
+                document.body.classList.add('mobile');
+            } else if (window.innerWidth > 768 && document.body.classList.contains('mobile')) {
+                document.body.classList.remove('mobile');
+            }
+        });
+        
+        // Pull to refresh (mobile uchun)
+        let startY;
+        document.addEventListener('touchstart', e => {
+            startY = e.touches[0].pageY;
+        }, { passive: true });
+        
+        document.addEventListener('touchmove', e => {
+            if (window.scrollY === 0) {
+                const currentY = e.touches[0].pageY;
+                const diff = currentY - startY;
+                
+                if (diff > 100) {
+                    window.location.reload();
+                }
+            }
+        }, { passive: true });
     </script>
-    <!-- Service Worker -->
-    <script>
-        if ('serviceWorker' in navigator) {
-          navigator.serviceWorker.register("{% static 'js/service-worker.js' %}");
-        }
-      </script>
-  
-    
-
-
 </body>
 </html>

@@ -2,32 +2,11 @@ from django.db import models
 from django.utils import timezone
 from datetime import datetime, date, time, timedelta
 import calendar
-
-
-# models.py faylida:
-
+from django.db.models import Sum
+from django.contrib.auth.models import User
 from django.db.models.signals import post_save
 from django.dispatch import receiver
-from django.contrib.auth.models import User
 
-@receiver(post_save, sender=User)
-def create_user_profile(sender, instance, created, **kwargs):
-    """Har yangi user yaratilganda avtomatik profile yaratish"""
-    if created:
-        UserProfile.objects.get_or_create(user=instance)
-
-@receiver(post_save, sender=User)
-def save_user_profile(sender, instance, **kwargs):
-    """User saqlanganda profile ni saqlash"""
-    try:
-        instance.profile.save()
-    except UserProfile.DoesNotExist:
-        UserProfile.objects.create(user=instance)
-
-# models.py fayliga qo'shing:
-
-from django.contrib.auth.models import User
-from django.db import models
 
 class UserProfile(models.Model):
     """Foydalanuvchi profili"""
@@ -58,6 +37,22 @@ class UserProfile(models.Model):
     @property
     def full_name(self):
         return f"{self.user.first_name} {self.user.last_name}"
+
+
+@receiver(post_save, sender=User)
+def create_user_profile(sender, instance, created, **kwargs):
+    """Har yangi user yaratilganda avtomatik profile yaratish"""
+    if created:
+        UserProfile.objects.get_or_create(user=instance)
+
+@receiver(post_save, sender=User)
+def save_user_profile(sender, instance, **kwargs):
+    """User saqlanganda profile ni saqlash"""
+    try:
+        instance.profile.save()
+    except UserProfile.DoesNotExist:
+        UserProfile.objects.create(user=instance)
+
 
 class Employee(models.Model):
     WORK_DAYS_CHOICES = [
@@ -189,6 +184,226 @@ class Employee(models.Model):
 
         return 0
 
+    def get_total_penalty(self, year=None, month=None):
+        """Calculate total penalty for a specific month"""
+        if year is None or month is None:
+            today = date.today()
+            year = today.year
+            month = today.month
+        
+        try:
+            # Get all late attendance records for this month
+            start_date = date(year, month, 1)
+            if month == 12:
+                end_date = date(year + 1, 1, 1)
+            else:
+                end_date = date(year, month + 1, 1)
+            
+            # Calculate total penalty from attendance records
+            total_penalty = Attendance.objects.filter(
+                employee=self,
+                date__gte=start_date,
+                date__lt=end_date,
+                type='in',
+                status='late'
+            ).aggregate(total=Sum('penalty_amount'))['total'] or 0
+            
+            return total_penalty
+        except Exception as e:
+            print(f"Error calculating penalty for {self.full_name}: {e}")
+            return 0
+    
+    def get_monthly_penalty(self):
+        """Get penalty for current month"""
+        return self.get_total_penalty()
+    
+    def get_today_penalty(self):
+        """Get penalty for today"""
+        today = date.today()
+        today_attendance = Attendance.objects.filter(
+            employee=self,
+            date=today,
+            type='in',
+            status='late'
+        ).first()
+        
+        if today_attendance:
+            return today_attendance.penalty_amount
+        return 0
+    
+    def get_current_month_penalty_details(self):
+        """Get detailed penalty info for current month"""
+        today = date.today()
+        year = today.year
+        month = today.month
+        
+        return self.get_month_penalty_details(year, month)
+    
+    def get_month_penalty_details(self, year, month):
+        """Get detailed penalty info for specific month"""
+        start_date = date(year, month, 1)
+        if month == 12:
+            end_date = date(year + 1, 1, 1)
+        else:
+            end_date = date(year, month + 1, 1)
+        
+        # Get all late attendances for the month
+        late_attendances = Attendance.objects.filter(
+            employee=self,
+            date__gte=start_date,
+            date__lt=end_date,
+            type='in',
+            status='late'
+        ).order_by('-date')
+        
+        # Calculate totals
+        total_penalty = late_attendances.aggregate(total=Sum('penalty_amount'))['total'] or 0
+        total_late_minutes = late_attendances.aggregate(total=Sum('late_minutes'))['total'] or 0
+        late_days = late_attendances.count()
+        
+        # Get daily penalties
+        daily_penalties = []
+        for attendance in late_attendances:
+            daily_penalties.append({
+                'date': attendance.date,
+                'time': attendance.time,
+                'late_minutes': attendance.late_minutes,
+                'penalty_amount': attendance.penalty_amount
+            })
+        
+        return {
+            'total_penalty': total_penalty,
+            'total_late_minutes': total_late_minutes,
+            'late_days': late_days,
+            'daily_penalties': daily_penalties,
+            'month': month,
+            'year': year,
+            'month_name': self.get_month_name(month)
+        }
+    
+    def get_monthly_penalty_history(self, limit=6):
+        """Get penalty history for last few months"""
+        penalties = []
+        today = date.today()
+        
+        for i in range(limit):
+            month = today.month - i
+            year = today.year
+            
+            if month <= 0:
+                month += 12
+                year -= 1
+            
+            penalty_details = self.get_month_penalty_details(year, month)
+            penalties.append(penalty_details)
+        
+        return penalties
+    
+    def get_month_name(self, month):
+        months = [
+            'Yanvar', 'Fevral', 'Mart', 'Aprel',
+            'May', 'Iyun', 'Iyul', 'Avgust',
+            'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr'
+        ]
+        return months[month-1] if 1 <= month <= 12 else ''
+    
+    def get_late_days_count(self, year, month):
+        """Get number of late days for specific month"""
+        start_date = date(year, month, 1)
+        if month == 12:
+            end_date = date(year + 1, 1, 1)
+        else:
+            end_date = date(year, month + 1, 1)
+        
+        return Attendance.objects.filter(
+            employee=self,
+            date__gte=start_date,
+            date__lt=end_date,
+            type='in',
+            status='late'
+        ).count()
+    
+    def get_total_late_minutes(self, year, month):
+        """Get total late minutes for specific month"""
+        start_date = date(year, month, 1)
+        if month == 12:
+            end_date = date(year + 1, 1, 1)
+        else:
+            end_date = date(year, month + 1, 1)
+        
+        total = Attendance.objects.filter(
+            employee=self,
+            date__gte=start_date,
+            date__lt=end_date,
+            type='in',
+            status='late'
+        ).aggregate(total=Sum('late_minutes'))['total']
+        
+        return total or 0
+    
+    def get_work_days_count(self, year, month):
+        """Get number of work days for specific month"""
+        start_date = date(year, month, 1)
+        if month == 12:
+            end_date = date(year + 1, 1, 1)
+        else:
+            end_date = date(year, month + 1, 1)
+        
+        work_days_count = 0
+        current_date = start_date
+        
+        while current_date < end_date:
+            day_code = current_date.strftime('%A').lower()
+            if day_code in self.work_days:
+                work_days_count += 1
+            current_date += timedelta(days=1)
+        
+        return work_days_count
+    
+    def get_present_days_count(self, year, month):
+        """Get number of present days for specific month (only work days)"""
+        start_date = date(year, month, 1)
+        if month == 12:
+            end_date = date(year + 1, 1, 1)
+        else:
+            end_date = date(year, month + 1, 1)
+        
+        # Get all attendances
+        attendances = Attendance.objects.filter(
+            employee=self,
+            date__gte=start_date,
+            date__lt=end_date,
+            type='in'
+        )
+        
+        # Count only work days where status is not 'day_off'
+        present_count = 0
+        for attendance in attendances:
+            day_code = attendance.date.strftime('%A').lower()
+            if day_code in self.work_days and attendance.status != 'day_off':
+                present_count += 1
+        
+        return present_count
+    
+    def get_day_off_days_count(self, year, month):
+        """Get number of day_off attendances (non-work days or work days marked as day_off)"""
+        start_date = date(year, month, 1)
+        if month == 12:
+            end_date = date(year + 1, 1, 1)
+        else:
+            end_date = date(year, month + 1, 1)
+        
+        # Count attendances where status is 'day_off'
+        day_off_count = Attendance.objects.filter(
+            employee=self,
+            date__gte=start_date,
+            date__lt=end_date,
+            type='in',
+            status='day_off'
+        ).count()
+        
+        return day_off_count
+
 
 class Attendance(models.Model):
     ATTENDANCE_TYPES = [
@@ -201,7 +416,7 @@ class Attendance(models.Model):
         ('late', 'Kechikdi'),
         ('early', 'Erta keldi'),
         ('absent', "Kelmagan"),
-        ('day_off', 'Dam olish'),
+        ('day_off', 'Dam olish kuni'),
     ]
 
     employee = models.ForeignKey(Employee, on_delete=models.CASCADE, related_name='attendances')
@@ -227,9 +442,15 @@ class Attendance(models.Model):
     @property
     def type_display(self):
         return "Kelish" if self.type == 'in' else "Chiqish"
-# models.py - Attendance modelida
+    
+    @property
+    def is_work_day(self):
+        """Check if this attendance was on a work day"""
+        day_code = self.date.strftime('%A').lower()
+        return day_code in self.employee.work_days
 
     def calculate_late_status(self):
+        """Dam olish kunlarini to'g'ri hisoblash"""
         if self.type != 'in' or not self.time:
             return self.status
 
@@ -239,13 +460,13 @@ class Attendance(models.Model):
         day_code = check_date.strftime('%A').lower()
         schedule = self.employee.get_daily_schedule(day_code)
 
-        # 🔥 Yangi qo'shilgan qism
+        # **ASOSIY O'ZGARISH: Ish kuni EMAS bo'lsa, day_off qilib belgilash**
         if not schedule['is_work_day']:
             self.status = 'day_off'
             self.late_minutes = 0
             self.penalty_amount = 0
             self.save()
-            return self.status  # Ish kuni emas deb belgilash
+            return self.status
 
         # Ish kuni bo'lsa, oddiy hisoblash
         scheduled_time = datetime.strptime(schedule['start'], '%H:%M').time()
@@ -273,7 +494,7 @@ class Attendance(models.Model):
 
         self.save()
         return self.status
-# models.py - MonthlySalary modeli
+
 
 class MonthlySalary(models.Model):
     employee = models.ForeignKey(Employee, on_delete=models.CASCADE, related_name='salaries')
@@ -290,6 +511,7 @@ class MonthlySalary(models.Model):
     late_days = models.IntegerField(default=0)
     absent_days = models.IntegerField(default=0)
     day_off_days = models.IntegerField(default=0)
+    total_late_minutes = models.IntegerField(default=0)
 
     notes = models.TextField(blank=True)
     is_paid = models.BooleanField(default=False)
@@ -320,192 +542,120 @@ class MonthlySalary(models.Model):
         return month_names.get(self.month, str(self.month))
 
     def calculate_salary(self):
-        # Asosiy maosh
-        self.basic_salary = self.employee.monthly_salary or 0
-        
-        # Oyning boshlanishi va oxiri
-        start_date = date(self.year, self.month, 1)
-        if self.month == 12:
-            end_date = date(self.year + 1, 1, 1)
-        else:
-            end_date = date(self.year, self.month + 1, 1)
-        
-        # Barcha kelishlar
-        attendances = Attendance.objects.filter(
-            employee=self.employee,
-            date__gte=start_date,
-            date__lt=end_date,
-            type='in'
-        )
-        
-        # Ish kunlari soni (xodimning ish jadvalidan)
-        self.work_days = 0
-        current_date = start_date
-        while current_date < end_date:
-            day_code = current_date.strftime('%A').lower()
-            if day_code in self.employee.work_days:
-                self.work_days += 1
-            current_date += timedelta(days=1)
-        
-        # Kelgan kunlar (faqat ish kunlari)
-        work_day_attendances = attendances.exclude(status='day_off')
-        day_off_attendances = attendances.filter(status='day_off')
-        
-        # Ish kunlaridagi kelishlar
-        self.present_days = work_day_attendances.count()
-        
-        # Kechikishlar
-        self.late_days = work_day_attendances.filter(status='late').count()
-        
-        # Dam olish kunlari kelganlar
-        self.day_off_days = day_off_attendances.count()
-        
-        # Kelmagan kunlar
-        self.absent_days = max(0, self.work_days - self.present_days)
-        
-        # Jarimalar (faqat ish kunlari uchun)
-        self.total_penalty = work_day_attendances.filter(status='late').aggregate(
-            total=models.Sum('penalty_amount')
-        )['total'] or 0
-        
-        # Kunlik maosh
-        if self.work_days > 0:
-            daily_salary = self.basic_salary / self.work_days
-        else:
-            daily_salary = 0
-        
-        # Kelmaganlik uchun jarima
-        absent_penalty = self.absent_days * daily_salary
-        
-        # Sof maosh
-        self.net_salary = max(0, self.basic_salary - self.total_penalty - absent_penalty + self.total_bonus)
-        
-        self.save()
-        return self.net_salary
-
-
-def calculate_salary(self):
-    """
-    Sof maoshni to'g'ri hisoblash:
-    Sof maosh = Asosiy maosh - Jarimalar - Kelmaganlik jarimasi + Mukofotlar
-    """
-    try:
-        print(f"\n=== {self.employee.full_name} uchun maosh hisoblash ({self.month}/{self.year}) ===")
-        
-        # 1. ASOSIY MAOSH
-        self.basic_salary = self.employee.monthly_salary or 0
-        print(f"1. Asosiy maosh: {self.basic_salary} so'm")
-        
-        # 2. OY ORALIG'I
-        start_date = date(self.year, self.month, 1)
-        if self.month == 12:
-            end_date = date(self.year + 1, 1, 1)
-        else:
-            end_date = date(self.year, self.month + 1, 1)
-        
-        # 3. DAVOMATLARNI OLISH
-        attendances = Attendance.objects.filter(
-            employee=self.employee,
-            date__gte=start_date,
-            date__lt=end_date,
-            type='in'
-        ).order_by('date')
-        
-        # 4. ISH KUNLARI SONI
-        self.work_days = 0
-        work_dates = []
-        current_date = start_date
-        while current_date < end_date:
-            day_code = current_date.strftime('%A').lower()
-            if day_code in self.employee.work_days:
-                self.work_days += 1
-                work_dates.append(current_date)
-            current_date += timedelta(days=1)
-        
-        print(f"2. Ish kunlari soni: {self.work_days} kun")
-        
-        # 5. KELGAN KUNLARNI HISOBLASH
-        work_day_attendance_dates = []
-        day_off_attendance_dates = []
-        
-        for attendance in attendances:
-            day_code = attendance.date.strftime('%A').lower()
-            schedule = self.employee.get_daily_schedule(day_code)
+        """
+        Sof maoshni to'g'ri hisoblash:
+        Dam olish kunlarida kelganlar ish kuni deb hisoblanmaydi!
+        """
+        try:
+            # 1. ASOSIY MAOSH
+            self.basic_salary = self.employee.monthly_salary or 0
             
-            if schedule['is_work_day']:
-                # ISH KUNI
-                if attendance.status != 'day_off':
-                    work_day_attendance_dates.append(attendance.date)
-                else:
-                    day_off_attendance_dates.append(attendance.date)
+            # 2. OY ORALIG'I
+            start_date = date(self.year, self.month, 1)
+            if self.month == 12:
+                end_date = date(self.year + 1, 1, 1)
             else:
-                # DAM OLISH KUNI
-                day_off_attendance_dates.append(attendance.date)
-        
-        # Noyob sanalarni hisoblash (bir kunda bir marta kelgan deb)
-        self.present_days = len(set(work_day_attendance_dates))
-        self.day_off_days = len(set(day_off_attendance_dates))
-        
-        # Kechikishlar
-        self.late_days = attendances.filter(
-            date__in=work_day_attendance_dates,
-            status='late'
-        ).count()
-        
-        # Kelmagan kunlar
-        self.absent_days = max(0, self.work_days - self.present_days)
-        
-        print(f"3. Ish kuni kelgan: {self.present_days} kun")
-        print(f"4. Kechikkan kunlar: {self.late_days} kun")
-        print(f"5. Dam olish kuni kelgan: {self.day_off_days} kun")
-        print(f"6. Kelmagan kunlar: {self.absent_days} kun")
-        
-        # 6. JARIMALARNI HISOBLASH
-        # a) Kechikish jarimalari
-        late_penalty = attendances.filter(
-            date__in=work_day_attendance_dates,
-            status='late'
-        ).aggregate(total=Sum('penalty_amount'))['total'] or 0
-        
-        # b) Kunlik maoshni hisoblash
-        if self.work_days > 0:
-            daily_salary = self.basic_salary / self.work_days
-        else:
-            daily_salary = 0
-        
-        # c) Kelmaganlik jarimasi
-        absent_penalty = self.absent_days * daily_salary
-        
-        # d) Jami jarima
-        self.total_penalty = late_penalty + absent_penalty
-        
-        print(f"7. Kunlik maosh: {daily_salary:.2f} so'm")
-        print(f"8. Kechikish jarimasi: {late_penalty} so'm")
-        print(f"9. Kelmaganlik jarimasi: {absent_penalty:.2f} so'm")
-        print(f"10. Jami jarima: {self.total_penalty:.2f} so'm")
-        
-        # 7. SOF MAOSHNI HISOBLASH (ASOSIY FORMULA)
-        # Sof maosh = Asosiy maosh - Jami jarima + Mukofotlar
-        self.net_salary = self.basic_salary - self.total_penalty + self.total_bonus
-        
-        # Sof maosh manfiy bo'lmasligi kerak
-        if self.net_salary < 0:
-            self.net_salary = 0
-        
-        print(f"11. Mukofotlar: {self.total_bonus} so'm")
-        print(f"12. SOF MAOSH ({self.basic_salary} - {self.total_penalty} + {self.total_bonus}): {self.net_salary:.2f} so'm")
-        
-        # 8. SAQLASH
-        self.save()
-        print(f"=== Hisoblash yakunlandi ===\n")
-        
-        return self.net_salary
-        
-    except Exception as e:
-        print(f"XATO: Maosh hisoblashda xatolik - {str(e)}")
-        # Agar xato bo'lsa, standart qiymatlarni qo'yamiz
-        self.basic_salary = self.employee.monthly_salary or 0
-        self.total_penalty = 0
-        self.net_salary = self.basic_salary
-        self.save()
-        return self.net_salary
+                end_date = date(self.year, self.month + 1, 1)
+            
+            # 3. DAVOMATLARNI OLISH
+            attendances = Attendance.objects.filter(
+                employee=self.employee,
+                date__gte=start_date,
+                date__lt=end_date,
+                type='in'
+            ).order_by('date')
+            
+            # 4. ISH KUNLARI SONI
+            self.work_days = 0
+            work_dates = []
+            current_date = start_date
+            while current_date < end_date:
+                day_code = current_date.strftime('%A').lower()
+                if day_code in self.employee.work_days:
+                    self.work_days += 1
+                    work_dates.append(current_date)
+                current_date += timedelta(days=1)
+            
+            # 5. KELGAN KUNLARNI TO'G'RI HISOBLASH
+            work_day_attendance_dates = []
+            day_off_attendance_dates = []
+            
+            for attendance in attendances:
+                day_code = attendance.date.strftime('%A').lower()
+                schedule = self.employee.get_daily_schedule(day_code)
+                
+                if schedule['is_work_day']:
+                    # ISH KUNI: faqat status 'day_off' bo'lmaganlar ish kuni deb hisoblanadi
+                    if attendance.status != 'day_off':
+                        # Bitta kunga bir marta kelishni hisoblaymiz
+                        if attendance.date not in work_day_attendance_dates:
+                            work_day_attendance_dates.append(attendance.date)
+                    else:
+                        # Ish kuni bo'lsa ham, agar day_off deb belgilangan bo'lsa
+                        if attendance.date not in day_off_attendance_dates:
+                            day_off_attendance_dates.append(attendance.date)
+                else:
+                    # DAM OLISH KUNI: hamma holatda day_off
+                    if attendance.date not in day_off_attendance_dates:
+                        day_off_attendance_dates.append(attendance.date)
+            
+            # 6. STATISTIKALARNI SAQLASH
+            self.present_days = len(work_day_attendance_dates)
+            self.day_off_days = len(day_off_attendance_dates)
+            
+            # 7. KECHIKISH KUNLARI
+            self.late_days = attendances.filter(
+                date__in=work_day_attendance_dates,
+                status='late'
+            ).count()
+            
+            # 8. UMUMIY KECHIKISH DAQIQALARI
+            late_attendances = attendances.filter(
+                date__in=work_day_attendance_dates,
+                status='late'
+            )
+            self.total_late_minutes = late_attendances.aggregate(total=Sum('late_minutes'))['total'] or 0
+            
+            # 9. KELMAGAN KUNLAR
+            self.absent_days = max(0, self.work_days - self.present_days)
+            
+            # 10. JARIMALARNI HISOBLASH
+            # a) Kechikish jarimalari
+            late_penalty = attendances.filter(
+                date__in=work_day_attendance_dates,
+                status='late'
+            ).aggregate(total=Sum('penalty_amount'))['total'] or 0
+            
+            # b) Kunlik maoshni hisoblash
+            if self.work_days > 0:
+                daily_salary = self.basic_salary / self.work_days
+            else:
+                daily_salary = 0
+            
+            # c) Kelmaganlik jarimasi
+            absent_penalty = self.absent_days * daily_salary
+            
+            # d) Jami jarima
+            self.total_penalty = late_penalty + absent_penalty
+            
+            # 11. SOF MAOSHNI HISOBLASH
+            # Sof maosh = Asosiy maosh - Jami jarima + Mukofotlar
+            self.net_salary = self.basic_salary - self.total_penalty + self.total_bonus
+            
+            # Sof maosh manfiy bo'lmasligi kerak
+            if self.net_salary < 0:
+                self.net_salary = 0
+            
+            # 12. SAQLASH
+            self.save()
+            
+            return self.net_salary
+            
+        except Exception as e:
+            print(f"XATO: Maosh hisoblashda xatolik - {str(e)}")
+            # Agar xato bo'lsa, standart qiymatlarni qo'yamiz
+            self.basic_salary = self.employee.monthly_salary or 0
+            self.total_penalty = 0
+            self.net_salary = self.basic_salary
+            self.save()
+            return self.net_salary

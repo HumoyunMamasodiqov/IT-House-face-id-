@@ -1,5 +1,4 @@
 # views.py
-
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
@@ -157,12 +156,6 @@ def admin_dashboard(request):
 
 
 # ============ USER MANAGEMENT (faqat adminlar) ============
-
-# views.py da user_list funksiyasini yangilang:
-
-# views.py
-
-# views.py
 
 @login_required
 @admin_only_required
@@ -386,20 +379,78 @@ def employee_list(request):
     """Xodimlar ro'yxati - admin yoki HR uchun"""
     employees = Employee.objects.all().order_by('first_name', 'last_name')
     today = date.today()
-
+    
     today_checkins = Attendance.objects.filter(date=today, type='in')
     checked_in_ids = list(today_checkins.values_list('employee_id', flat=True))
-
+    
+    # Bugungi jarimalar
+    today_penalties = {}
+    for checkin in today_checkins.filter(status='late'):
+        today_penalties[checkin.employee_id] = checkin.penalty_amount
+    
+    # Calculate penalties for each employee
+    employees_with_penalties = []
+    for employee in employees:
+        # Today's penalty
+        today_penalty = today_penalties.get(employee.id, 0)
+        
+        # Current month penalty details
+        penalty_details = employee.get_current_month_penalty_details()
+        
+        # Monthly penalty (hamma jarimalarni jamlab)
+        monthly_penalty = penalty_details['total_penalty']
+        
+        # Get penalty history for last 3 months
+        penalty_history = employee.get_monthly_penalty_history(limit=3)
+        
+        # Daily penalties for current month
+        daily_penalties = penalty_details.get('daily_penalties', [])
+        
+        employees_with_penalties.append({
+            'employee': employee,
+            'today_penalty': today_penalty,
+            'monthly_penalty': monthly_penalty,
+            'penalty_details': penalty_details,
+            'penalty_history': penalty_history,
+            'daily_penalties': daily_penalties[:5],  # Faqat oxirgi 5 kunlik jarimalar
+            'checked_in_today': employee.id in checked_in_ids
+        })
+    
+    # Calculate totals
+    total_employees = employees.count()
+    present_today = today_checkins.count()
+    
+    # Oylik jarimalarni jamlab hisoblaymiz
+    total_monthly_penalty = 0
+    total_today_penalty = 0
+    
+    for emp in employees_with_penalties:
+        total_monthly_penalty += emp['monthly_penalty']
+        total_today_penalty += emp['today_penalty']
+    
+    # Kechikgan xodimlar soni
+    late_today_count = len([emp for emp in employees_with_penalties if emp['today_penalty'] > 0])
+    
+    # Oylik jarimalar soni
+    monthly_penalty_count = len([emp for emp in employees_with_penalties if emp['monthly_penalty'] > 0])
+    
     context = {
-        'employees': employees,
+        'employees_with_penalties': employees_with_penalties,
         'today_checkins': today_checkins,
         'checked_in_ids': checked_in_ids,
         'today_day': today.strftime('%A'),
         'today': today,
+        'total_employees': total_employees,
+        'present_today': present_today,
+        'absent_today': total_employees - present_today,
+        'late_today_count': late_today_count,
+        'monthly_penalty_count': monthly_penalty_count,
+        'total_monthly_penalty': total_monthly_penalty,
+        'total_today_penalty': total_today_penalty,
     }
     return render(request, 'employee_list.html', context)
 
-
+    
 @login_required
 @admin_or_hr_required
 def add_employee(request):
@@ -482,35 +533,77 @@ def employee_detail(request, id):
     }
     return render(request, 'employee_detail.html', context)
 
-
 @csrf_exempt
 @login_required
 @admin_or_hr_required
 def delete_employee(request, id):
     """Xodimni o'chirish - admin yoki HR uchun"""
+    print(f"DEBUG: O'chirish so'rovi kelgan. ID: {id}")  # DEBUG uchun
+    
     if request.method == 'POST':
         try:
-            employee = get_object_or_404(Employee, id=id)
-            name = employee.full_name
+            # Xodimni topish
+            employee = Employee.objects.get(id=id)
+            employee_name = employee.full_name
+            
+            print(f"DEBUG: Xodim topildi: {employee_name}")  # DEBUG
+            
+            # 1. Avval Attendance (davomat) ma'lumotlarini o'chirish
+            Attendance.objects.filter(employee=employee).delete()
+            print("DEBUG: Attendance ma'lumotlari o'chirildi")  # DEBUG
+            
+            # 2. MonthlySalary ma'lumotlarini o'chirish
+            MonthlySalary.objects.filter(employee=employee).delete()
+            print("DEBUG: MonthlySalary ma'lumotlari o'chirildi")  # DEBUG
+            
+            # 3. Xodimni o'zini o'chirish
             employee.delete()
-
+            print(f"DEBUG: Xodim o'chirildi: {employee_name}")  # DEBUG
+            
+            # Muvaffaqiyatli xabar
+            messages.success(request, f'{employee_name} xodimi va uning barcha ma\'lumotlari o\'chirildi!')
+            
+            # AJAX so'rovi bo'lsa
             if request.headers.get('x-requested-with') == 'XMLHttpRequest':
-                return JsonResponse({'status': 'success', 'message': f'{name} ochirildi!'})
+                return JsonResponse({
+                    'status': 'success', 
+                    'message': f'{employee_name} o\'chirildi!',
+                    'redirect': '/employees/'
+                })
             else:
-                messages.success(request, f'{name} ochirildi!')
+                # Oddiy so'rov bo'lsa
                 return redirect('employee_list')
-
+                
+        except Employee.DoesNotExist:
+            error_msg = f"Xodim topilmadi (ID: {id})"
+            print(f"DEBUG: {error_msg}")  # DEBUG
+            
+            if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+                return JsonResponse({
+                    'status': 'error', 
+                    'message': error_msg
+                })
+            else:
+                messages.error(request, error_msg)
+                return redirect('employee_list')
+                
         except Exception as e:
+            error_msg = f"Xodimni o'chirishda xatolik: {str(e)}"
+            print(f"DEBUG: {error_msg}")  # DEBUG
+            
             if request.headers.get('x-requested-with') == 'XMLHttpRequest':
-                return JsonResponse({'status': 'error', 'message': str(e)})
+                return JsonResponse({
+                    'status': 'error', 
+                    'message': error_msg
+                })
             else:
-                messages.error(request, str(e))
+                messages.error(request, error_msg)
                 return redirect('employee_list')
 
-    return redirect('employee_list')
+    # Agar POST emas bo'lsa
+    return JsonResponse({'status': 'error', 'message': 'Faqat POST so\'rovi qabul qilinadi'})
 
-
-# ============ FACE RECOGNITION DAVOMAT (barcha foydalanuvchilar) ============
+    
 
 @login_required
 def checkin_page(request):
@@ -883,6 +976,7 @@ def monthly_attendance_report(request):
         month = today.month
         year = today.year
 
+    # **ASOSIY O'ZGARISH: Faqat ish kunlaridagi kelishlarni hisoblaymiz**
     attendances = Attendance.objects.filter(
         date__gte=start_of_month,
         date__lte=end_of_month,
@@ -891,11 +985,15 @@ def monthly_attendance_report(request):
 
     employees = Employee.objects.filter(is_active=True)
     monthly_stats = []
+    
+    # Umumiy statistikalar
+    total_present = 0
+    total_absent = 0
+    total_late = 0
+    total_dayoff = 0
 
     for employee in employees:
-        employee_attendances = attendances.filter(employee=employee)
-        present_days = employee_attendances.count()
-
+        # **ISH KUNLARI SONI**
         work_days_in_month = 0
         current_date = start_of_month
         while current_date <= end_of_month:
@@ -903,15 +1001,54 @@ def monthly_attendance_report(request):
                 work_days_in_month += 1
             current_date += timedelta(days=1)
 
+        # **FAQT ISH KUNLARIDAGI KELISHLARNI HISOBLASH**
+        employee_attendances = attendances.filter(employee=employee)
+        present_days = 0
+        late_days = 0
+        early_days = 0
+        day_off_days = 0
+        
+        # Har bir kelishni alohida tekshiramiz
+        for attendance in employee_attendances:
+            day_code = attendance.date.strftime('%A').lower()
+            
+            # Agar ish kuni bo'lsa
+            if day_code in employee.work_days:
+                if attendance.status == 'day_off':
+                    day_off_days += 1
+                else:
+                    present_days += 1
+                    if attendance.status == 'late':
+                        late_days += 1
+                    elif attendance.status == 'early':
+                        early_days += 1
+            else:
+                # Dam olish kuni bo'lsa, hech qanday hisobga olinmaydi
+                pass
+
+        # **ABSENT DAYS: Ish kunlari - (kelgan kunlar + day_off kunlar)**
+        absent_days = max(0, work_days_in_month - (present_days + day_off_days))
+        
+        # **ATTENDANCE RATE: Faqat kelgan kunlar / ish kunlari**
+        attendance_rate = 0
+        if work_days_in_month > 0:
+            attendance_rate = (present_days / work_days_in_month * 100)
+
+        # Umumiy statistikaga qo'shish
+        total_present += present_days
+        total_absent += absent_days
+        total_late += late_days
+        total_dayoff += day_off_days
+
         monthly_stats.append({
             'employee': employee,
-            'present_days': present_days,
+            'present_days': present_days,  # Faqat ish kunlaridagi kelishlar
             'work_days': work_days_in_month,
-            'absent_days': max(0, work_days_in_month - present_days),
-            'late_days': employee_attendances.filter(status='late').count(),
-            'early_days': employee_attendances.filter(status='early').count(),
-            'day_off_days': employee_attendances.filter(status='day_off').count(),
-            'attendance_rate': (present_days / work_days_in_month * 100) if work_days_in_month > 0 else 0,
+            'absent_days': absent_days,
+            'late_days': late_days,
+            'early_days': early_days,
+            'day_off_days': day_off_days,
+            'attendance_rate': attendance_rate,
         })
 
     months_list = [
@@ -932,10 +1069,12 @@ def monthly_attendance_report(request):
         'months': months_list,
         'years': years,
         'total_employees': employees.count(),
+        'total_present': total_present,
+        'total_absent': total_absent,
+        'total_late': total_late,
+        'total_dayoff': total_dayoff,
     }
     return render(request, 'monthly_report.html', context)
-
-
 @login_required
 @admin_or_hr_required
 def salary_report(request):
@@ -1146,3 +1285,97 @@ def get_today_attendance(request):
         'total_checkins': len(checkins_list),
         'total_checkouts': len(checkouts_list),
     })
+
+
+# ============ JARIMA TARIXI API ============
+
+@login_required
+def get_employee_penalty_history(request, employee_id):
+    """Xodim jarima tarixi"""
+    employee = get_object_or_404(Employee, id=employee_id)
+    
+    # Get penalty history for last 6 months
+    penalty_history = employee.get_monthly_penalty_history(limit=6)
+    
+    return JsonResponse({
+        'status': 'success',
+        'employee_name': employee.full_name,
+        'history': penalty_history
+    })
+
+
+# ============ OYLIK JARIMA HISOBOTI ============
+
+@login_required
+@admin_or_hr_required
+def monthly_penalty_report(request):
+    """Oylik jarimalar hisoboti"""
+    today = date.today()
+    
+    # Filter by month
+    selected_year = int(request.GET.get('year', today.year))
+    selected_month = int(request.GET.get('month', today.month))
+    selected_employee = request.GET.get('employee_id')
+    
+    # Get all employees
+    employees = Employee.objects.filter(is_active=True)
+    
+    if selected_employee:
+        employees = employees.filter(id=selected_employee)
+    
+    # Calculate penalties for each employee
+    penalty_data = []
+    total_penalty = 0
+    total_late_days = 0
+    total_late_minutes = 0
+    
+    for employee in employees:
+        # Get penalty details for selected month
+        penalty_details = employee.get_month_penalty_details(selected_year, selected_month)
+        
+        # Get daily penalties
+        daily_penalties = penalty_details.get('daily_penalties', [])
+        
+        # Get penalty history for comparison
+        penalty_history = employee.get_monthly_penalty_history(limit=3)
+        
+        penalty_data.append({
+            'employee': employee,
+            'penalty_details': penalty_details,
+            'daily_penalties': daily_penalties,
+            'penalty_history': penalty_history
+        })
+        
+        # Update totals
+        total_penalty += penalty_details['total_penalty']
+        total_late_days += penalty_details['late_days']
+        total_late_minutes += penalty_details['total_late_minutes']
+    
+    # Sort by penalty amount (descending)
+    penalty_data.sort(key=lambda x: x['penalty_details']['total_penalty'], reverse=True)
+    
+    # Years and months for filter
+    years = list(range(today.year - 2, today.year + 1))
+    years.reverse()
+    
+    months = [
+        (1, 'Yanvar'), (2, 'Fevral'), (3, 'Mart'), (4, 'Aprel'),
+        (5, 'May'), (6, 'Iyun'), (7, 'Iyul'), (8, 'Avgust'),
+        (9, 'Sentabr'), (10, 'Oktabr'), (11, 'Noyabr'), (12, 'Dekabr')
+    ]
+    
+    context = {
+        'penalty_data': penalty_data,
+        'selected_year': selected_year,
+        'selected_month': selected_month,
+        'selected_employee': int(selected_employee) if selected_employee else '',
+        'years': years,
+        'months': months,
+        'employees': Employee.objects.filter(is_active=True),
+        'total_penalty': total_penalty,
+        'total_late_days': total_late_days,
+        'total_late_minutes': total_late_minutes,
+        'today': today,
+    }
+    
+    return render(request, 'monthly_penalty_report.html', context)

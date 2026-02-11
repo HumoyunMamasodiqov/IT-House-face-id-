@@ -1,15 +1,14 @@
 <!-- templates/employee_list.html -->
 <!DOCTYPE html>
 <html lang="uz">
-    {% load static %}
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Xodimlar Ro'yxati</title>
-    <link rel="manifest" href="{% static 'manifest.json' %}">
-<meta name="theme-color" content="#0d6efd">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="/static/manifest.json">
+    <meta name="theme-color" content="#0d6efd">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
@@ -18,25 +17,18 @@
             --oq-asosiy: #ffffff;
             --oq-yengil: #f8f9fa;
             --oq-yumshoq: #f0f4f8;
-            
-            /* Ko'k ranglar */
             --kok-asosiy: #2196F3;
             --kok-yorqin: #42A5F5;
             --kok-ochiq: #90CAF9;
             --kok-juda-ochiq: #E3F2FD;
-            
-            /* Yashil ranglar */
             --yashil-asosiy: #4CAF50;
             --yashil-yorqin: #66BB6A;
             --yashil-ochiq: #81C784;
             --yashil-juda-ochiq: #E8F5E9;
-            
-            /* Qo'shimcha ranglar */
             --sariq: #FFC107;
             --qizil: #F44336;
             --binafsha: #9C27B0;
             --kulrang: #757575;
-            --kulrang-ochiq: #BDBDBD;
         }
 
         body {
@@ -46,7 +38,7 @@
             min-height: 100vh;
         }
 
-        /* Header - Gradient oq/ko'k */
+        /* Header */
         .header-card {
             background: linear-gradient(135deg, #ffffff 0%, #E3F2FD 100%);
             color: #2196F3;
@@ -57,7 +49,7 @@
             border-bottom: 3px solid var(--kok-asosiy);
         }
 
-        /* Xodim kartasi - Oq fon, ko'k border */
+        /* Xodim kartasi */
         .employee-card {
             background: var(--oq-asosiy);
             border: 2px solid var(--kok-juda-ochiq);
@@ -85,7 +77,7 @@
             background: linear-gradient(to bottom, var(--kok-asosiy), var(--yashil-asosiy));
         }
 
-        /* Xodim rasmi - Ko'k border */
+        /* Rasm */
         .employee-photo {
             width: 70px;
             height: 70px;
@@ -106,7 +98,7 @@
             border: 3px solid var(--kok-asosiy);
         }
 
-        /* Status badge'lar - Yashil/ko'k */
+        /* Status badge'lar */
         .status-badge {
             font-size: 13px;
             padding: 8px 15px;
@@ -142,7 +134,14 @@
             border-color: #FFE0B2;
         }
 
-        /* Statistik kartalar - Gradient ko'k/yashil */
+        .badge-penalty {
+            background: #FFEBEE;
+            color: var(--qizil);
+            border-color: #FFCDD2;
+            font-weight: bold;
+        }
+
+        /* Statistik kartalar */
         .stat-card {
             border-radius: 18px;
             padding: 22px;
@@ -163,14 +162,14 @@
         .stat-present { 
             background: linear-gradient(135deg, #4CAF50 0%, #66BB6A 100%); 
         }
-        .stat-active { 
-            background: linear-gradient(135deg, #FF9800 0%, #FFB74D 100%); 
+        .stat-penalty { 
+            background: linear-gradient(135deg, #FF5722 0%, #FF8A65 100%); 
         }
         .stat-date { 
             background: linear-gradient(135deg, #9C27B0 0%, #BA68C8 100%); 
         }
 
-        /* Tugmalar - Ko'k va yashil */
+        /* Tugmalar */
         .action-btn {
             width: 45px;
             height: 45px;
@@ -181,6 +180,7 @@
             transition: all 0.3s ease;
             border: 2px solid;
             font-size: 16px;
+            cursor: pointer;
         }
 
         .action-btn:hover {
@@ -208,13 +208,18 @@
             color: var(--qizil); 
             border-color: rgba(244, 67, 54, 0.3); 
         }
+        .btn-penalty { 
+            background: rgba(255, 87, 34, 0.1); 
+            color: #FF5722; 
+            border-color: rgba(255, 87, 34, 0.3); 
+        }
         .btn-delete { 
             background: rgba(156, 39, 176, 0.1); 
             color: var(--binafsha); 
             border-color: rgba(156, 39, 176, 0.3); 
         }
 
-        /* Maosh ko'rsatkichi - Yashil */
+        /* Maosh ko'rsatkichi */
         .salary-badge {
             background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%);
             color: #2E7D32;
@@ -222,12 +227,19 @@
             border-radius: 20px;
             font-weight: 600;
             border: 2px solid #A5D6A7;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
         }
 
-        /* Bo'lim tag - Ko'k */
+        /* Jarima ko'rsatkichi */
+        .penalty-badge {
+            background: linear-gradient(135deg, #FFEBEE 0%, #FFCDD2 100%);
+            color: #C62828;
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-weight: 600;
+            border: 2px solid #EF9A9A;
+        }
+
+        /* Bo'lim tag */
         .department-tag {
             background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
             color: #1565C0;
@@ -238,7 +250,33 @@
             border: 2px solid #90CAF9;
         }
 
-        /* Mobile navigatsiya - Oq fon, ko'k aksent */
+        /* Jarima info qutisi */
+        .penalty-info-box {
+            background: linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 100%);
+            border-radius: 12px;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #FFB74D;
+        }
+
+        .penalty-today-box {
+            background: linear-gradient(135deg, #FFEBEE 0%, #FFCDD2 100%);
+            border-radius: 12px;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #EF9A9A;
+        }
+
+        .penalty-item {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .penalty-item:last-child {
+            border-bottom: none;
+        }
+
+        /* Mobile navigatsiya */
         .mobile-nav {
             position: fixed;
             bottom: 0;
@@ -247,8 +285,6 @@
             background: var(--oq-asosiy);
             border-top: 2px solid var(--kok-juda-ochiq);
             padding: 12px 16px;
-            display: flex;
-            justify-content: space-around;
             z-index: 1000;
             box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
         }
@@ -272,15 +308,9 @@
 
         .mobile-nav-item:hover {
             color: var(--kok-asosiy);
-            transform: translateY(-2px);
         }
 
-        .mobile-nav-item i {
-            font-size: 20px;
-            margin-bottom: 4px;
-        }
-
-        /* Qidiruv paneli - Oq */
+        /* Qidiruv paneli */
         .search-container {
             background: var(--oq-asosiy);
             border-radius: 16px;
@@ -298,16 +328,9 @@
             padding: 14px 50px 14px 20px;
             width: 100%;
             font-size: 16px;
-            transition: all 0.3s ease;
         }
 
-        .search-input:focus {
-            outline: none;
-            border-color: var(--kok-asosiy);
-            box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.2);
-        }
-
-        /* Filter tugmalari - Ko'k */
+        /* Filter tugmalari */
         .filter-buttons {
             display: flex;
             gap: 10px;
@@ -346,32 +369,6 @@
             animation: fadeIn 0.5s ease-out;
         }
 
-        @keyframes pulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-            100% { transform: scale(1); }
-        }
-
-        .pulse {
-            animation: pulse 2s infinite;
-        }
-
-        /* Empty state */
-        .empty-state {
-            text-align: center;
-            padding: 50px 20px;
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
-            border: 2px dashed var(--kok-ochiq);
-        }
-
-        .empty-state-icon {
-            font-size: 64px;
-            color: var(--kok-ochiq);
-            margin-bottom: 20px;
-        }
-
         /* Responsive dizayn */
         @media (max-width: 768px) {
             .header-card {
@@ -393,10 +390,6 @@
             .action-btn {
                 width: 42px;
                 height: 42px;
-            }
-            
-            .search-container {
-                padding: 15px;
             }
         }
 
@@ -420,39 +413,6 @@
                 padding: 10px 16px;
                 font-size: 13px;
             }
-            
-            .salary-badge {
-                padding: 6px 14px;
-                font-size: 14px;
-            }
-        }
-
-        /* Xodim kartasida ish vaqti */
-        .work-schedule {
-            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-            border-radius: 12px;
-            padding: 12px;
-            margin: 15px 0;
-            border-left: 4px solid var(--kok-asosiy);
-        }
-
-        /* Scrollbar dizayni */
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-
-        ::-webkit-scrollbar-track {
-            background: #f1f1f1;
-            border-radius: 10px;
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: var(--kok-ochiq);
-            border-radius: 10px;
-        }
-
-        ::-webkit-scrollbar-thumb:hover {
-            background: var(--kok-asosiy);
         }
     </style>
 </head>
@@ -462,24 +422,25 @@
         <div class="container-fluid">
             <div class="row align-items-center">
                 <div class="col-8">
-                    <button style="background-color: #2196F3; margin-bottom: 15px; border-color: #2196F3; color: white; border-radius: 5px;" class="btn" onclick="window.history.back()"><i class="fas fa-arrow-left me-2"></i>Orqaga</button>
-                    <a style="background-color: #2196F3; margin-bottom: 15px; border-color: #2196F3; color: white; border-radius: 5px;" class="btn " href="{% url 'dashboard' %}">Dashboard</a>
+                    <button class="btn btn-primary mb-2" onclick="window.history.back()">
+                        <i class="fas fa-arrow-left me-2"></i>Orqaga
+                    </button>
                     <div class="d-flex align-items-center">
                         <div class="bg-white p-2 rounded-circle shadow-sm me-3">
-                            <i class="fas fa-users fa-lg" style="color: #2196F3;"></i>
+                            <i class="fas fa-users fa-lg text-primary"></i>
                         </div>
                         <div>
                             <h1 class="h4 mb-1 fw-bold">
                                 <i class="fas fa-user-tie me-2"></i>Xodimlar Ro'yxati
                             </h1>
                             <p class="small mb-0 text-muted">
-                                {{ employees.count }} ta xodim • {{ today_checkins.count }} kelgan
+                                {{ total_employees }} ta xodim • {{ present_today }} kelgan
                             </p>
                         </div>
                     </div>
                 </div>
                 <div class="col-4 text-end">
-                    <button class="btn btn-primary btn-sm" onclick="addEmployee()">
+                    <button class="btn btn-primary" onclick="addEmployee()">
                         <i class="fas fa-plus"></i>
                         <span class="d-none d-md-inline"> Qo'shish</span>
                     </button>
@@ -491,7 +452,7 @@
     <!-- Asosiy kontent -->
     <div class="container-fluid pb-5">
         <!-- Qidiruv va filtr -->
-        <div class="search-container fade-in" style="animation-delay: 0.1s;">
+        <div class="search-container fade-in">
             <div class="position-relative mb-3">
                 <input type="text" 
                        class="search-input" 
@@ -515,12 +476,14 @@
                 <button class="filter-btn" onclick="filterEmployees('absent')">
                     <i class="fas fa-user-times me-2"></i>Kelmagan
                 </button>
-              
+                <button class="filter-btn" onclick="filterEmployees('penalty')">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Jarimali
+                </button>
             </div>
         </div>
 
         <!-- Statistikalar -->
-        <div class="row g-3 mb-4 fade-in" style="animation-delay: 0.2s;">
+        <div class="row g-3 mb-4 fade-in">
             <div class="col-6 col-md-3">
                 <div class="stat-card stat-total">
                     <div class="d-flex align-items-center">
@@ -529,7 +492,7 @@
                         </div>
                         <div>
                             <small class="d-block opacity-75">Jami Xodimlar</small>
-                            <h4 class="mb-0 fw-bold">{{ employees.count }}</h4>
+                            <h4 class="mb-0 fw-bold">{{ total_employees }}</h4>
                         </div>
                     </div>
                 </div>
@@ -542,12 +505,24 @@
                         </div>
                         <div>
                             <small class="d-block opacity-75">Bugun Kelgan</small>
-                            <h4 class="mb-0 fw-bold">{{ today_checkins.count }}</h4>
+                            <h4 class="mb-0 fw-bold">{{ present_today }}</h4>
                         </div>
                     </div>
                 </div>
             </div>
-          
+            <div class="col-6 col-md-3">
+                <div class="stat-card stat-penalty">
+                    <div class="d-flex align-items-center">
+                        <div class="me-3">
+                            <i class="fas fa-exclamation-triangle fa-lg opacity-75"></i>
+                        </div>
+                        <div>
+                            <small class="d-block opacity-75">Oylik Jarima</small>
+                            <h4 class="mb-0 fw-bold">{{ total_monthly_penalty|floatformat:0 }} so'm</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
             <div class="col-6 col-md-3">
                 <div class="stat-card stat-date">
                     <div class="d-flex align-items-center">
@@ -564,9 +539,10 @@
         </div>
 
         <!-- Xodimlar ro'yxati -->
-        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 fade-in" style="animation-delay: 0.3s;">
-            {% for employee in employees %}
-            <div class="col">
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 fade-in">
+            {% for emp_data in employees_with_penalties %}
+            {% with employee=emp_data.employee penalty_details=emp_data.penalty_details %}
+            <div class="col employee-card-container">
                 <div class="employee-card">
                     <div class="p-3">
                         <!-- Asosiy ma'lumotlar -->
@@ -575,11 +551,10 @@
                             {% if employee.photo %}
                             <img src="{{ employee.photo.url }}" 
                                  class="employee-photo me-3" 
-                                 alt="{{ employee.full_name }}"
-                                 loading="lazy">
+                                 alt="{{ employee.full_name }}">
                             {% else %}
-                            <div class="photo-placeholder me-3">
-                                <i class="fas fa-user text-white fa-lg"></i>
+                            <div class="photo-placeholder">
+                                <i class="fas fa-user fa-2x text-white"></i>
                             </div>
                             {% endif %}
                             
@@ -591,7 +566,7 @@
                                         <small class="text-muted d-block">{{ employee.position }}</small>
                                     </div>
                                     <span class="department-tag">
-                                        <i class="fas fa-building me-1"></i>{{ employee.department|default:"-" }}
+                                        <i class="fas fa-building me-1"></i>{{ employee.department }}
                                     </span>
                                 </div>
                                 
@@ -607,7 +582,7 @@
                                     </span>
                                     {% endif %}
                                     
-                                    {% if employee.id in checked_in_ids %}
+                                    {% if emp_data.checked_in_today %}
                                     <span class="status-badge badge-present">
                                         <i class="fas fa-check"></i>Bugun kelgan
                                     </span>
@@ -616,6 +591,36 @@
                                         <i class="fas fa-times"></i>Bugun kelmagan
                                     </span>
                                     {% endif %}
+                                    
+                                    {% if emp_data.today_penalty > 0 %}
+                                    <span class="status-badge badge-penalty">
+                                        <i class="fas fa-exclamation-triangle"></i>Bugun: {{ emp_data.today_penalty|floatformat:0 }} so'm
+                                    </span>
+                                    {% endif %}
+                                </div>
+                                
+                                <!-- OYLIK JARIMA -->
+                                <div class="mb-3">
+                                    <div class="penalty-info-box mb-2">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <small class="text-muted d-block">
+                                                    <i class="fas fa-calendar-month me-1"></i>Oylik jarima ({{ penalty_details.month_name }}):
+                                                </small>
+                                                <h5 class="text-danger mb-0">{{ emp_data.monthly_penalty|floatformat:0 }} so'm</h5>
+                                            </div>
+                                            <div class="text-end">
+                                                <small class="text-muted d-block">Kechikish kunlari:</small>
+                                                <strong>{{ penalty_details.late_days }} kun</strong>
+                                            </div>
+                                        </div>
+                                        <div class="mt-2">
+                                            <small class="text-muted d-block">Kechikish daqiqalari:</small>
+                                            <strong>{{ penalty_details.total_late_minutes }} daqiqa</strong>
+                                        </div>
+                                    </div>
+                                    
+                                
                                 </div>
                                 
                                 <!-- Ish jadvali -->
@@ -625,14 +630,9 @@
                                             <small class="text-muted d-block">
                                                 <i class="fas fa-calendar-alt me-1"></i>Ish kunlari:
                                             </small>
-                                            <strong>{{ employee.work_days_display|default:"Dushanba-Juma" }}</strong>
+                                            <strong>{{ employee.work_days_display }}</strong>
                                         </div>
-                                        <div class="col-6">
-                                            <small class="text-muted d-block">
-                                                <i class="fas fa-clock me-1"></i>Vaqt:
-                                            </small>
-                                            <strong>09:00-18:00</strong>
-                                        </div>
+                                       
                                     </div>
                                 </div>
                                 
@@ -658,6 +658,11 @@
                                             title="Ko'rish">
                                         <i class="fas fa-eye"></i>
                                     </button>
+
+                                    <a href="{% url 'reports' %}?employee_id={{ employee.id }}&year={{ salary.year }}&month={{ salary.month }}"
+                                   class="btn btn-info btn-smaction-btn btn-view
+                                   " title="Davomatni ko'rish"><i class="fas fa-calendar-alt"></i>
+                                </a>
                                     <button class="action-btn btn-edit" 
                                             onclick="editEmployee({{ employee.id }})"
                                             title="Tahrirlash">
@@ -673,134 +678,52 @@
                                             title="Chiqish">
                                         <i class="fas fa-sign-out-alt"></i>
                                     </button>
-                                    <button class="action-btn btn-delete" 
-                                            onclick="confirmDelete({{ employee.id }}, '{{ employee.full_name }}')"
-                                            title="O'chirish">
-                                        <i class="fas fa-trash"></i>
-                                    </button>
+                                   
+                                    <a href="{% url 'delete_employee' employee.id %}" 
+                                    class="action-btn btn-delete" 
+                                    onclick="return confirmDelete({{ employee.id }}, '{{ employee.full_name|escapejs }}')"
+                                    title="O'chirish">
+                                     <i class="fas fa-trash"></i>
+                                 </a>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-            {% empty %}
-            <div class="col-12">
-                <div class="empty-state">
-                    <div class="empty-state-icon">
-                        <i class="fas fa-users"></i>
-                    </div>
-                    <h4 class="mb-3 fw-bold" style="color: #2196F3;">Xodimlar topilmadi</h4>
-                    <p class="text-muted mb-4">Hozircha tizimda hech qanday xodim yo'q.</p>
-                    <button class="btn btn-primary btn-lg" onclick="addEmployee()">
-                        <i class="fas fa-plus me-2"></i>Birinchi xodimni qo'shing
-                    </button>
-                </div>
-            </div>
+            {% endwith %}
             {% endfor %}
         </div>
-        
-        <!-- Pagination -->
-        {% if employees.has_other_pages %}
-        <div class="row mt-4 fade-in" style="animation-delay: 0.4s;">
-            <div class="col-12">
-                <nav aria-label="Xodimlar sahifalari">
-                    <ul class="pagination justify-content-center">
-                        {% if employees.has_previous %}
-                        <li class="page-item">
-                            <a class="page-link" href="?page={{ employees.previous_page_number }}">
-                                <i class="fas fa-chevron-left"></i>
-                            </a>
-                        </li>
-                        {% endif %}
-                        
-                        {% for num in employees.paginator.page_range %}
-                        {% if employees.number == num %}
-                        <li class="page-item active">
-                            <span class="page-link" style="background: #2196F3; border-color: #2196F3;">
-                                {{ num }}
-                            </span>
-                        </li>
-                        {% else %}
-                        <li class="page-item">
-                            <a class="page-link" href="?page={{ num }}">
-                                {{ num }}
-                            </a>
-                        </li>
-                        {% endif %}
-                        {% endfor %}
-                        
-                        {% if employees.has_next %}
-                        <li class="page-item">
-                            <a class="page-link" href="?page={{ employees.next_page_number }}">
-                                <i class="fas fa-chevron-right"></i>
-                            </a>
-                        </li>
-                        {% endif %}
-                    </ul>
-                </nav>
-            </div>
-        </div>
-        {% endif %}
     </div>
 
-    <!-- Mobile navigatsiya -->
-    <div class="mobile-nav d-md-none">
-        <a href="/dashboard/" class="mobile-nav-item">
-            <i class="fas fa-tachometer-alt"></i>
-            <span>Dashboard</span>
-        </a>
-        <a href="/employees/" class="mobile-nav-item active">
-            <i class="fas fa-users"></i>
-            <span>Xodimlar</span>
-        </a>
-        <a href="/reports/" class="mobile-nav-item">
-            <i class="fas fa-chart-bar"></i>
-            <span>Hisobot</span>
-        </a>
-        <button class="mobile-nav-item" onclick="addEmployee()">
-            <i class="fas fa-plus-circle"></i>
-            <span>Qo'shish</span>
-        </button>
-        <button class="mobile-nav-item" onclick="refreshData()">
-            <i class="fas fa-sync-alt"></i>
-            <span>Yangilash</span>
-        </button>
-    </div>
-
-    <!-- O'chirish modal oynasi -->
-    <div class="modal fade" id="deleteModal" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content border-0 shadow-lg">
-                <div class="modal-header border-0" style="background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%); color: white;">
-                    <h5 class="modal-title">
-                        <i class="fas fa-exclamation-triangle me-2"></i>Xodimni O'chirish
-                    </h5>
+    <!-- Modallar -->
+    <div class="modal fade" id="penaltyDetailsModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-warning text-white">
+                    <h5 class="modal-title" id="penaltyDetailsEmployeeName"></h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
-                <div class="modal-body py-4">
-                    <div class="text-center mb-3">
-                        <i class="fas fa-user-times fa-3x" style="color: #2196F3;"></i>
-                    </div>
-                    <h5 class="text-center mb-3" id="employeeName"></h5>
-                    <p class="text-center text-muted">
-                        Ushbu xodimni rostdan ham o'chirmoqchimisiz?
-                    </p>
-                    <div class="alert alert-warning" role="alert">
-                        <i class="fas fa-exclamation-circle me-2"></i>
-                        Bu amalni ortga qaytarib bo'lmaydi. Xodimning barcha ma'lumotlari o'chib ketadi.
-                    </div>
+                <div class="modal-body">
+                    <!-- Ma'lumotlar yuklanadi -->
                 </div>
-                <div class="modal-footer border-0">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
-                        <i class="fas fa-times me-2"></i> Bekor qilish
-                    </button>
-                    <form id="deleteForm" method="POST" style="display: inline;">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-danger">
-                            <i class="fas fa-trash me-2"></i> O'chirish
-                        </button>
-                    </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">Xodimni O'chirish</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="deleteMessage"></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Bekor qilish</button>
+                    <button type="button" class="btn btn-danger" id="confirmDeleteBtn">O'chirish</button>
                 </div>
             </div>
         </div>
@@ -808,106 +731,45 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        // DOM yuklanganda
-        document.addEventListener('DOMContentLoaded', function() {
-            // Kartalarga hover effekti
-            const employeeCards = document.querySelectorAll('.employee-card');
-            employeeCards.forEach(card => {
-                card.addEventListener('mouseenter', function() {
-                    this.style.zIndex = '10';
-                });
-                
-                card.addEventListener('mouseleave', function() {
-                    this.style.zIndex = '1';
-                });
-            });
-            
-            // Tugmalarga hover effekti
-            const actionButtons = document.querySelectorAll('.action-btn');
-            actionButtons.forEach(btn => {
-                btn.addEventListener('mouseenter', function() {
-                    this.style.transform = 'scale(1.1)';
-                });
-                
-                btn.addEventListener('mouseleave', function() {
-                    this.style.transform = 'scale(1)';
-                });
-            });
-            
-            // Pull-to-refresh funksiyasi (mobile uchun)
-            let touchStartY = 0;
-            let isRefreshing = false;
-            
-            document.addEventListener('touchstart', function(e) {
-                touchStartY = e.touches[0].clientY;
-            });
-            
-            document.addEventListener('touchmove', function(e) {
-                if (!isRefreshing && window.scrollY === 0) {
-                    const touchY = e.touches[0].clientY;
-                    const diff = touchY - touchStartY;
-                    
-                    if (diff > 100) {
-                        refreshData();
-                    }
-                }
-            });
-        });
-        
-        // Funksiyalar
+        // Search funksiyasi
         function searchEmployees() {
             const searchTerm = document.getElementById('searchInput').value.toLowerCase();
-            const employeeCards = document.querySelectorAll('.employee-card');
+            const cards = document.querySelectorAll('.employee-card-container');
             
-            employeeCards.forEach(card => {
-                const name = card.querySelector('h6').textContent.toLowerCase();
-                const position = card.querySelector('.text-muted').textContent.toLowerCase();
-                const department = card.querySelector('.department-tag').textContent.toLowerCase();
-                
-                if (name.includes(searchTerm) || position.includes(searchTerm) || department.includes(searchTerm)) {
-                    card.parentElement.style.display = 'block';
-                } else {
-                    card.parentElement.style.display = 'none';
-                }
+            cards.forEach(card => {
+                const text = card.textContent.toLowerCase();
+                card.style.display = text.includes(searchTerm) ? 'block' : 'none';
             });
         }
         
-        function filterEmployees(filterType) {
-            // Filter tugmalarini aktiv qilish
-            document.querySelectorAll('.filter-btn').forEach(btn => {
-                btn.classList.remove('active');
-            });
+        // Filter funksiyasi
+        function filterEmployees(type) {
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
             event.target.classList.add('active');
             
-            const employeeCards = document.querySelectorAll('.employee-card');
+            const cards = document.querySelectorAll('.employee-card-container');
             
-            employeeCards.forEach(card => {
-                let show = false;
-                
-                switch(filterType) {
+            cards.forEach(card => {
+                switch(type) {
                     case 'active':
-                        show = card.querySelector('.badge-active') !== null;
+                        card.style.display = card.querySelector('.badge-active') ? 'block' : 'none';
                         break;
                     case 'present':
-                        show = card.querySelector('.badge-present') !== null;
+                        card.style.display = card.querySelector('.badge-present') ? 'block' : 'none';
                         break;
                     case 'absent':
-                        show = card.querySelector('.badge-absent') !== null;
+                        card.style.display = card.querySelector('.badge-absent') ? 'block' : 'none';
                         break;
-                    case 'department':
-                        // Bo'lim bo'yicha filter (bu yerda tanlash modalini ochish mumkin)
-                        show = true;
+                    case 'penalty':
+                        card.style.display = card.querySelector('.badge-penalty') ? 'block' : 'none';
                         break;
-                    case 'all':
                     default:
-                        show = true;
-                        break;
+                        card.style.display = 'block';
                 }
-                
-                card.parentElement.style.display = show ? 'block' : 'none';
             });
         }
         
+        // Boshqa funksiyalar
         function addEmployee() {
             window.location.href = '/employees/add/';
         }
@@ -928,84 +790,86 @@
             window.location.href = `/checkout/?employee_id=${id}`;
         }
         
-        function confirmDelete(id, name) {
-            document.getElementById('employeeName').textContent = 
-                `"${name}" nomli xodimni o'chirish`;
+      // O'chirish tasdiqlash funksiyasini yangilang
+function confirmDelete(id, name) {
+    const confirmed = confirm(`"${name}" nomli xodimni rostdan ham o'chirmoqchimisiz?\n\nEslatma: Xodimning barcha davomat va maosh ma'lumotlari ham o'chiriladi!`);
+    
+    if (confirmed) {
+        // AJAX orqali o'chirish
+        fetch(`/employees/delete/${id}/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken'),
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                alert(data.message);
+                location.reload(); // Sahifani yangilash
+            } else {
+                alert('Xatolik: ' + data.message);
+            }
+        })
+        .catch(error => {
+            alert('Xatolik yuz berdi: ' + error);
+        });
+    }
+    return false; // Linkning default harakatini to'xtatish
+}
+
+// CSRF token olish uchun yordamchi funksiya
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+// Yoki oddiyroq yo'l (alert orqali):
+function confirmDeleteSimple(id, name) {
+    if (confirm(`"${name}" nomli xodimni o'chirmoqchimisiz?`)) {
+        // Form yaratish
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = `/employees/delete/${id}/`;
+        
+        // CSRF token qo'shish
+        const csrfInput = document.createElement('input');
+        csrfInput.type = 'hidden';
+        csrfInput.name = 'csrfmiddlewaretoken';
+        csrfInput.value = getCookie('csrftoken');
+        form.appendChild(csrfInput);
+        
+        // Formni sahifaga qo'shish va yuborish
+        document.body.appendChild(form);
+        form.submit();
+    }
+    return false;
+}
+        // Jarima tafsilotlari
+        function viewPenaltyDetails(id, name) {
+            document.getElementById('penaltyDetailsEmployeeName').textContent = 
+                `${name} - Jarima tafsilotlari`;
             
-            const form = document.getElementById('deleteForm');
-            form.action = `/employees/delete/${id}/`;
-            
-            const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+            const modal = new bootstrap.Modal(document.getElementById('penaltyDetailsModal'));
             modal.show();
         }
         
+        // Yangilash funksiyasi
         function refreshData() {
-            const btn = event?.target?.closest('button') || document.querySelector('.mobile-nav-item:nth-child(5)');
-            if (btn) {
-                const originalHTML = btn.innerHTML;
-                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
-                btn.disabled = true;
-                
-                setTimeout(() => {
-                    location.reload();
-                }, 1000);
-            } else {
-                location.reload();
-            }
-        }
-        
-        // Notification funksiyasi
-        function showNotification(message, type = 'success') {
-            const notification = document.createElement('div');
-            notification.className = `alert alert-${type} position-fixed top-0 end-0 m-3`;
-            notification.style.zIndex = '9999';
-            notification.innerHTML = `
-                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-triangle'} me-2"></i>
-                ${message}
-            `;
-            document.body.appendChild(notification);
-            
-            setTimeout(() => {
-                notification.remove();
-            }, 3000);
-        }
-        
-        // Export funksiyasi
-        function exportEmployees() {
-            if (confirm('Xodimlar ro\'yxatini Excel formatida yuklab olishni xohlaysizmi?')) {
-                // API chaqiruv yoki fayl yuklash logikasi
-                console.log('Export boshlanmoqda...');
-                showNotification('Xodimlar ro\'yxati yuklanmoqda...', 'info');
-                
-                setTimeout(() => {
-                    showNotification('Xodimlar ro\'yxati muvaffaqiyatli yuklandi!', 'success');
-                }, 2000);
-            }
-        }
-        
-        // Print funksiyasi
-        function printEmployeeList() {
-            window.print();
-        }
-        
-        // Sort funksiyasi
-        function sortEmployees(criteria) {
-            // Sort logikasi
-            console.log('Sort by:', criteria);
-            showNotification(`Xodimlar ${criteria} bo'yicha saralandi`, 'info');
+            location.reload();
         }
     </script>
-    <!-- Service Worker -->
-    <script>
-        if ('serviceWorker' in navigator) {
-          navigator.serviceWorker.register("{% static 'js/service-worker.js' %}");
-        }
-      </script>
-  
-    
-
 </body>
-
-
-
-</html> 
+</html>
